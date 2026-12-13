@@ -10,6 +10,10 @@ Deliver Assignment 4, Warsim Evolved, as a polished, playable vertical slice of 
 - Keep `docs/PROGRESS.md` current: feature ID, status (PASS/PARTIAL/BLOCKED), changed paths, decisions, exact test commands and outcomes, known defects, next feature. Do not claim unrun checks passed. A failing feature does not count as complete.
 - End each feature with a concise report: result; implemented behavior; changed files; checks; outstanding issues; suggested next feature. Preserve a runnable state. No speculative features or unrelated refactors.
 
+## Feature session efficiency
+- Aim for roughly 25,000 tokens per feature. Prioritize implementation, reuse approved decisions and read only relevant files. Avoid rescanning the repository or rereading unchanged documents.
+- Run targeted tests during development and the complete applicable checks at acceptance. Keep output and documentation concise. If the target is unrealistic, explain why and preserve correctness.
+
 ## Engineering rules
 - Next.js App Router, TypeScript strict, Java 21 LTS, Spring Boot, Maven wrapper. Use stable compatible dependencies and lock them; inspect installed tooling first. React Three Fiber/Three.js for a constrained 2.5D scene, Motion only for UI as needed, Howler for audio, Zustand only where shared client state benefits. Do not install dependencies without a real use.
 - Java owns combat stats, random rolls, equipment behavior, damage, enemy actions, outcomes, turn validation and session state. No duplicate TypeScript combat engine, no client-authoritative damage. Keep domain independent of Spring, HTTP and UI. Use DTOs rather than exposing mutable Java objects; use server input validation and predictable errors.

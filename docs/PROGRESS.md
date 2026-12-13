@@ -1,11 +1,9 @@
 # Implementation progress
 
-The Assignment 3 source audit and local project preparation are complete. Game implementation begins with F01 when requested.
-
 | ID | Feature | Status |
 |---|---|---|
 | F00 | Legacy audit | PASS |
-| F01 | Java domain | NOT STARTED |
+| F01 | Java domain | PASS |
 | F02 | REST API | NOT STARTED |
 | F03 | Frontend foundation | NOT STARTED |
 | F04 | Character creation | NOT STARTED |
@@ -41,4 +39,31 @@ git archive HEAD | tar -xf - -C "$checkout_dir"
 cd "$checkout_dir"
 shasum -a 256 -c docs/legacy-java.sha256
 test "$(find legacy-java -type f -name '*.class' | wc -l | tr -d ' ')" = 0
+```
+
+### F01 — PASS (December 13, 2026)
+
+- **Starting checkpoint.** Clean `main` at `667230c`, the documentation follow-up that recorded verification of the F00 snapshot `1a9ef9f`.
+- **Changed paths.** Added the Maven project, wrapper, domain and JUnit suite under [`backend/`](../backend/). Updated [`AGENTS.md`](../AGENTS.md) with feature-session efficiency rules, [`.gitattributes`](../.gitattributes) with wrapper line endings and this log.
+- **Decisions.** Spring Boot parent 3.5.16 manages the build and JUnit Jupiter 5.12.2. Wrapper 3.3.4 pins Maven 3.9.12 with a distribution checksum. The domain uses `java.base` and an explicit turn phase, with immutable snapshots and owned equipment state. Each fighter has separate attribute, weapon and armour RNG streams. A rematch rerolls both fighters and equipment, starts on the player turn and retains the arena choice stream.
+- **Legacy verification.** All 16 hashes passed `shasum -a 256 -c docs/legacy-java.sha256`. The unchanged F00 harness passed all four groups against the archived sources. The migrated tests reproduce the scripted miss, 82-damage defeat and 55-damage replay strike. They verify player knockout victory separately through generated attributes because the console harness forces the replay opponent to 1 HP.
+- **Checks.** The shell selected Temurin 21.0.13.1 for `java`, `javac` and `./mvnw -v`. The targeted run passed 107 tests after Maven fetched the test plugins. The complete suite passed 115 tests with zero failures, errors or skips. Packaging produced `aether-backend-0.1.0-SNAPSHOT.jar`, `jdeps` reported only `java.base` and `javap` reported class-file version 65. Review and `git diff --check` passed.
+- **Known defects.** None found in F01. The Unix wrapper was verified on macOS.
+- **Next feature.** F02 — Spring Boot REST API and battle lifecycle.
+
+Verification commands from the repository root on macOS, using the temporary Maven cache populated during wrapper setup.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
+export PATH="$JAVA_HOME/bin:$PATH"
+export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+cd backend
+java -version
+javac -version
+./mvnw -v
+./mvnw -B -q -Dmaven.repo.local="$MAVEN_USER_HOME/repository" -Dtest=CombatResolutionTest,BattleTest test
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+jdeps -s target/aether-backend-0.1.0-SNAPSHOT.jar
+javap -verbose -classpath target/aether-backend-0.1.0-SNAPSHOT.jar ca.trios.aether.domain.Battle
 ```

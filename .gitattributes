@@ -1,2 +1,5 @@
 # Preserve the Assignment 3 source bytes across platforms.
 legacy-java/**/*.java -text
+
+backend/mvnw text eol=lf
+backend/mvnw.cmd text eol=crlf
