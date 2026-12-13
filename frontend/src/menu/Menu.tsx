@@ -69,12 +69,12 @@ export default function Menu() {
           <li>You strike first. Choose an attack each turn. Your opponent answers if still standing.</li>
           <li>Bring your rival’s health to zero to win.</li>
         </ol>
-        <p className="note">Menu preview only. Character creation and duels are in development.</p>
+        <p className="note">Create and confirm your champion now. Arena duels are in development.</p>
       </>}
       {panel === "credits" && <>
         <p>Echoes of Aether · The Arena</p>
         <p className="my-4">Maaz Siddiqui<br/>Warsim Evolved · Assignment 4</p>
-        <p>Original valley artwork, Heartstone and bell. Rendered with Babylon.js.</p>
+        <p>Original valley artwork, Heartstone, champions and bell. Rendered with Babylon.js.</p>
         <p className="note mt-4">Cinzel and EB Garamond · SIL Open Font License</p>
       </>}
     </dialog>

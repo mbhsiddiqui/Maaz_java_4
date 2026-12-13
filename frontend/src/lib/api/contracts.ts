@@ -30,7 +30,8 @@ export const catalog = z.object({
 
 const loadout = z.object({ species, weapon, armour });
 const attributes = z.object({ maxHealth: count, strength: integer, dexterity: integer });
-const profile = z.object({ name, cosmetic, loadout, attributes });
+// Preserve Java’s exact character name, including non-whitespace Unicode format characters.
+const profile = z.object({ name: z.string().min(1).refine(value => /\P{White_Space}/u.test(value)), cosmetic, loadout, attributes });
 export const character = profile.extend({ id: z.uuid() });
 const fighter = profile.extend({ health: count, protection: integer });
 const battle = z.object({

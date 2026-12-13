@@ -52,8 +52,9 @@ export function mountScene(canvas: HTMLCanvasElement, build: BuildScene, options
     engine.setHardwareScalingLevel(1 / density);
     engine.resize();
     if (!animate) return;
-    if (settings.reduced) render();
-    else engine.runRenderLoop(render);
+    // Resizing clears the WebGL buffer. Repaint before the browser composites this frame.
+    render();
+    if (!signal.aborted && !settings.reduced) engine.runRenderLoop(render);
   }
 
   async function start() {
@@ -68,9 +69,10 @@ export function mountScene(canvas: HTMLCanvasElement, build: BuildScene, options
       observer = new ResizeObserver(sync);
       observer.observe(canvas);
       sync();
-      animate = await build(scene, signal);
+      const built = await build(scene, signal);
       if (signal.aborted) return;
       await scene.whenReadyAsync();
+      animate = built;
       sync();
     } catch { if (!signal.aborted) fail(); }
   }
@@ -78,6 +80,8 @@ export function mountScene(canvas: HTMLCanvasElement, build: BuildScene, options
   void start();
   return {
     dispose,
+    // A user-driven change also needs a frame when continuous motion is disabled.
+    refresh() { if (settings.reduced) render(); },
     configure(next: Display) {
       settings = next;
       sync();

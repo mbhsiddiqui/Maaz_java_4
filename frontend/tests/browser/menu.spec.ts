@@ -64,7 +64,10 @@ test("keyboard, modal focus, live health and catalog", async ({ page }) => {
   expect(await (await health).json()).toEqual({ status: "UP" });
   expect((await (await catalog).json()).species).toHaveLength(3);
   await expect(page.getByRole("status")).toContainText("Human · Orc · Elf");
-  await expect(page.getByText(/in development for F04/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Character creation" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Character name" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Generate attributes" })).toBeEnabled();
+  await expect(page.locator(".model canvas[data-state=ready]")).toBeVisible();
   await audit(page);
   await page.screenshot({ path: "evidence/create.png" });
   await page.getByRole("link", { name: "Return to menu" }).click();

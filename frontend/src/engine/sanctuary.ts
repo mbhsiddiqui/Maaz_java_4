@@ -70,7 +70,12 @@ export const sanctuary: BuildScene = async (scene, signal) => {
   if (!response.ok) throw Error("Heartstone missing");
   const source = await response.text();
   signal.throwIfAborted();
-  const { meshes } = await ImportMeshAsync("data:" + source, scene, { pluginExtension: ".gltf" });
+  // The crystal uses our own StandardMaterial. Loading the discarded PBR material
+  // would start async texture work that can outlive a quick trip through the menu.
+  const { meshes } = await ImportMeshAsync("data:" + source, scene, {
+    pluginExtension: ".gltf",
+    pluginOptions: { gltf: { skipMaterials: true } },
+  });
   signal.throwIfAborted();
   const stone = meshes.find(mesh => mesh.name === "Heartstone" && mesh.getTotalVertices() > 0);
   if (!stone) throw Error("Empty Heartstone");

@@ -6,7 +6,7 @@
 | F01 | Java domain | PASS |
 | F02 | REST API | PASS |
 | F03 | Frontend foundation and Babylon.js | PASS |
-| F04 | Character creation | NOT STARTED |
+| F04 | Character creation and interactive preview | PASS |
 | F05 | Playable combat and results | NOT STARTED |
 | F06 | 2.5D graphics | NOT STARTED |
 | F07 | Animation | NOT STARTED |
@@ -144,3 +144,48 @@ npm run dev
 ```
 
 The final repeat used `node node_modules/next/dist/bin/next start -H 127.0.0.1` to retain the listener PID for cleanup, `curl -fs http://127.0.0.1:3000/api/v1/health` and `lsof -nP -a -p "$frontend_pid,$backend_pid" -iTCP -sTCP:LISTEN -Fn`. The temporary services were stopped after verification.
+
+### F04 — PASS (December 13, 2026)
+
+- **Baseline and changes.** Clean main at `c6cd2feea433b63aeeecec6ee82490d80f0d6517`. Added the [character modules](../frontend/src/character/), preview and champion in frontend/src/engine, creator styles and unit/browser coverage. Updated frontend/src/app/create, root layout, shared renderer lifecycle, sanctuary loader, menu and response validation. Updated README and docs/{API,ARCHITECTURE,ASSETS,FEATURES,PRD,PROGRESS}.md. No dependency, Java, forwarding or legacy changes.
+- **Decisions.** The owner’s F04 scope moves battle start to F05. Health and catalog drive the form. Names follow Java’s Unicode rules. Equipment descriptions explain the audited mechanics because the API supplies names and statistics without descriptive prose. Generation posts only identity and selections. A matching 201 sheet supplies attributes. Name and palette lock on issue. A revised loadout requires review. A previous loadout reuses its issued roll. [Confirmation](API.md#f04-confirmation-and-f05-handoff) retains only an in-memory session and provides a typed characterId for F05. No battle request was made by the creator.
+- **Acceptance.** JDK 21 and Maven 3.9.12 passed all 115 domain and 25 API cases. All 16 original SHA-256 checks matched before and after. Node 24.24.0 and npm 11.21.3 passed clean install, lint, strict types, 19 unit tests including 27 loadout combinations, production build and 31 Microsoft Edge tests (18 F03, 13 F04). No skipped tests. Both npm audits found zero known vulnerabilities. The existing ESLint 9 deprecation warning remains.
+- **Browser verification.** Real Spring Boot on loopback supplied health, catalog and character sheets. Verified displayed values against live responses. Tests covered keyboard and axe accessibility, session-only IDs, repeated submissions, stale sheets, menu round trips, context loss, completion without WebGL, palette and equipment changes, low quality, rotation and reduced motion. Simulated faults included a 503, a mismatched sheet and advancing the client clock. No unexpected console or hydration errors in the final creator checks.
+- **Repairs.** Separated review and submit controls to prevent accidental resubmission, adjusted small-screen review positioning, repainted resized buffers immediately and avoided unnecessary PBR texture processing during menu teardown. Verified 12 fast round trips in development and added a production regression. The F03 navigation test now verifies both canvases stop on exit.
+- **Visual evidence.** Reviewed desktop 1440 × 900, tablet 768 × 1024 and mobile 390 × 844 in headless Edge 159.0.4402.55 on macOS arm64. Local ignored captures in `frontend/evidence/character-*.png` include human, orc, elf, tablet, mobile, review, confirmed, fallback, validation and retry. Performance recorded in character-performance.json and performance.json. On WebGL2 via ANGLE Metal on Apple M3 Pro, 90 color-buffer clear timestamps yielded 59.99 FPS on the 546 × 552 creator canvas and 58.00 FPS on the 835 × 835 menu canvas.
+- **Limitations.** One Mac with emulated viewport sizes. These short samples measure frame timing, not long-term GPU memory. A reload clears the session. An early server restart can only be detected when Java next consumes the ID. There is no character lookup endpoint or idempotent creation retry. More detailed arena silhouettes, poses and lighting await F06. No open F04 blocker.
+- **Next.** F05 Playable Combat, Basic Arena and Results requires explicit approval.
+
+Verification commands from the repository root on this Mac. The Maven cache path is machine-specific. The Edge suite ran with both listeners active and the temporary services stopped afterward.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
+export PATH="$JAVA_HOME/bin:$PATH"
+export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+cd backend
+./mvnw -v
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ../frontend
+export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
+npm ci --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm audit
+npm audit --omit=dev
+npm run build
+mkdir -p evidence
+java -jar ../backend/target/aether-backend-0.1.0-SNAPSHOT.jar > evidence/boot.log 2>&1 &
+backend_pid=$!
+node node_modules/next/dist/bin/next start -H 127.0.0.1 > evidence/next.log 2>&1 &
+frontend_pid=$!
+# After startup
+curl -fs http://127.0.0.1:3000/api/v1/health
+lsof -nP -a -p "$frontend_pid,$backend_pid" -iTCP -sTCP:LISTEN -Fn
+npm run test:e2e -- --reporter=list
+kill "$frontend_pid" "$backend_pid"
+cd ..
+shasum -a 256 -c docs/legacy-java.sha256
+git diff --cached --check
+```

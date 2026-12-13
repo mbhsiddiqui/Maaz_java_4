@@ -6,7 +6,7 @@ const glyphs = [
   "M0 6V-6M-4 0l4-4 4 4-4 4Z", "M-3-5v10l6-5Z", "M-4 4l8-8M-4-4l8 8",
 ];
 
-function Seal() {
+export function Seal() {
   return <svg className="seal" viewBox="-200 -200 400 400" fill="none" stroke="currentColor">
     {[128, 135, 157, 162].map(r => <circle key={r} r={r} strokeWidth={r === 157 ? 1.4 : 0.6} />)}
     <path strokeWidth=".7" d="M0-125 108 62H-108ZM0 125 108-62H-108Z"/>

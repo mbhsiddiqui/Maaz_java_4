@@ -1,4 +1,4 @@
-# F03 asset inventory
+# Asset inventory
 
 All runtime art, typography and test audio are local. The following original materials were created for Echoes of Aether in F03. They carry no separate third-party license or external asset dependency. No public redistribution license is granted here.
 
@@ -9,6 +9,13 @@ All runtime art, typography and test audio are local. The following original mat
 | Stone platform and inlays | Original procedural [Babylon geometry](../frontend/src/engine/sanctuary.ts). |
 | Crest, seal, glyphs, controls and fallback | Hand-authored SVG and CSS in [menu](../frontend/src/menu/), [icon](../frontend/src/app/icon.svg) and [styles](../frontend/src/app/globals.css). |
 | Crystal bell | [One-second test sound](../frontend/src/settings/audio.ts) synthesized at 44.1 kHz from 660 and 990 Hz sine waves with a decay envelope. |
+
+## F04 character art
+
+The following original materials were created for Echoes of Aether under the same project terms as the F03 artwork. No external character, equipment, texture or rig files were added.
+
+- [Champion](../frontend/src/engine/champion.ts) builds the three silhouettes, facial features, mantle, three fantasy weapon shapes and three wardgear sets from Babylon.js primitives. [Appearance](../frontend/src/character/appearance.ts) defines the Ash, Ember and Tide colors. Visual proportions have no gameplay effect.
+- [Preview](../frontend/src/engine/preview.ts) adds the original pedestal and reuses the F03 seal and valley. [Emblems](../frontend/src/character/Emblems.tsx) supplies hand-authored SVG portraits and equipment symbols for controls and fallback.
 
 ## External fonts
 

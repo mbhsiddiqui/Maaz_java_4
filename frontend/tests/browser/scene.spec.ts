@@ -1,33 +1,9 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 
-declare global {
-  interface Window { framesByCanvas: Map<HTMLCanvasElement, number[]> }
-}
+import { frames, observe, waitFrames } from "./rendering";
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    window.framesByCanvas = new Map();
-    const clear = WebGL2RenderingContext.prototype.clear;
-    WebGL2RenderingContext.prototype.clear = function (mask) {
-      if (this.canvas instanceof HTMLCanvasElement && mask & this.COLOR_BUFFER_BIT) {
-        const times = window.framesByCanvas.get(this.canvas) ?? [];
-        times.push(performance.now());
-        window.framesByCanvas.set(this.canvas, times);
-      }
-      clear.call(this, mask);
-    };
-  });
-});
-
-function frames(page: Page) {
-  return page.evaluate(() => Array.from(window.framesByCanvas.values(), times => times.length));
-}
-async function waitFrames(page: Page, count = 8) {
-  await page.evaluate(async n => {
-    for (let i = 0; i < n; i++) await new Promise(requestAnimationFrame);
-  }, count);
-}
+test.beforeEach(async ({ page }) => observe(page));
 
 test("local model, real WebGL frames, animation and resizing", async ({ page, browser }) => {
   const model = page.waitForResponse("**/art/heartstone.gltf");
@@ -60,6 +36,7 @@ test("local model, real WebGL frames, animation and resizing", async ({ page, br
 test("scene stops on navigation and returns with one active loop", async ({ page }) => {
   await page.goto("/");
   for (let i = 0; i < 3; i++) {
+    await expect(page.locator('.vista canvas[data-state="ready"]')).toHaveCount(1);
     await expect(page.locator('canvas[data-state="ready"]')).toHaveCount(1);
     await waitFrames(page);
     const current = await frames(page);
@@ -67,13 +44,19 @@ test("scene stops on navigation and returns with one active loop", async ({ page
     await page.getByText("New Game").click();
     await expect(page.getByText(/Arena online/)).toBeVisible();
     expect(await old?.evaluate(c => c.dataset.state)).toBe("disposed");
+    // The creator now renders its own preview. All previous canvases must stay stopped.
+    await expect(page.locator(".model canvas[data-state=ready]")).toBeVisible();
     const paused = await frames(page);
     await waitFrames(page);
-    expect(await frames(page)).toEqual(paused);
-    expect(paused.length).toBe(current.length);
+    expect((await frames(page)).slice(0, current.length)).toEqual(paused.slice(0, current.length));
+    expect(paused.length).toBe(current.length + 1);
+    expect((await frames(page)).at(-1)!).toBeGreaterThan(paused.at(-1)!);
+    const preview = await page.locator(".model canvas").elementHandle();
     await page.getByText("Return to menu").click();
+    await expect(page.locator('.vista canvas[data-state="ready"]')).toHaveCount(1);
     await expect(page.locator('canvas[data-state="ready"]')).toHaveCount(1);
     await waitFrames(page);
+    expect(await preview?.evaluate(c => c.dataset.state)).toBe("disposed");
     const a = await frames(page);
     await waitFrames(page, 20);
     const deltas = (await frames(page)).map((v, index) => v - a[index]);

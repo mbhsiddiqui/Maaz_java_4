@@ -2,7 +2,7 @@
 
 Warsim Evolved, Java Development Assignment 4 by Maaz Siddiqui.
 
-F03 is a menu and engine preview. **New Game** opens a development notice and checks the live Java catalog. Character creation and duels are deferred to F04 and F05. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
+F04 includes the main menu and a working character creator. **New Game** opens the creator or resumes this tab’s draft, review or confirmed character. Duels await F05. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
 
 ## Run locally
 
@@ -34,6 +34,15 @@ npm run dev
 Open [the menu](http://127.0.0.1:3000). Both listeners bind to loopback. If the catalog is unavailable, check [Spring health](http://127.0.0.1:8080/api/v1/health), restart the JAR and select **Retry**. For a custom port, use the JAR argument `--server.port=8081` and set `AETHER_API_PORT=8081` in `frontend/.env.local` before starting Next. See [.env.example](frontend/.env.example). No secrets are required.
 
 Tab and Shift+Tab move focus. Enter activates a control, Escape closes a dialog and arrow keys adjust sliders. **Settings** offers a one-second test bell, mute, master, music and effects levels, graphics quality and reduced motion. Music is deferred to F08. The menu works with a static illustration if WebGL2 fails. Reload or return to the menu to retry rendering.
+
+## Create a champion
+
+1. Enter a name of 1–24 Unicode code points. Choose Human, Orc or Elf and a palette. Arrow keys move between choices in a group.
+2. Select a weapon and wardgear. Compare the catalog ranges and equipment details. Rotate the preview with the two arrows or use **Reset view**. Without WebGL, the portrait, palette and equipment emblems still follow the selections.
+3. **Generate attributes** asks Java to issue a character. The server fixes the name and palette. Check the returned health, strength and dexterity. **Change loadout** lets you revise species or gear. Reopening a previously issued combination restores the same roll.
+4. **Confirm character** keeps the reference in this tab for future arena entry. No battle starts. **Create another character** releases the local selection after confirmation. Reloading clears it. The default server lifetime is one hour.
+
+If creation fails, check the connection before trying again. Each successful creation uses a fresh ID. An interrupted request can still have reached the server.
 
 ## Verify
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource/cinzel/latin-600.css";
 import "@fontsource/eb-garamond/latin-500.css";
+import { CharacterSession } from "@/character/CharacterSession";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><CharacterSession>{children}</CharacterSession></body></html>;
 }

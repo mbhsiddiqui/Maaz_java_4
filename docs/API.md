@@ -13,7 +13,7 @@ On Windows, run `mvnw.cmd spring-boot:run` from `backend`. Use the same origin t
 
 The Next.js [handler](../frontend/src/app/api/v1/%5B...path%5D/route.ts) accepts the seven method/path combinations below. It builds the upstream URL from a fixed loopback host, a validated server-only port and the allowed path. It forwards no browser cookies, arbitrary headers, query strings or redirects. Writes reject foreign origins and cap raw JSON at 4096 bytes. Java retains validation, session isolation, throttling and receipt ownership. The handler preserves Retry-After and reports 503 for transport failure, 504 for the five-second deadline and 502 for a non-JSON upstream response.
 
-The [typed client](../frontend/src/lib/api/client.ts) validates incoming JSON with [Zod schemas](../frontend/src/lib/api/contracts.ts) and applies a 6.5-second outer deadline. Only health and catalog run in the F03 interface. The retry control repeats those reads on request. Writes never retry automatically.
+The [typed client](../frontend/src/lib/api/client.ts) validates incoming JSON with [Zod schemas](../frontend/src/lib/api/contracts.ts) and applies a 6.5-second outer deadline. F03 added health and catalog. F04 adds character creation. The retry control repeats those reads on request. Writes never retry automatically.
 
 ## Endpoints
 
@@ -27,9 +27,17 @@ The [typed client](../frontend/src/lib/api/client.ts) validates incoming JSON wi
 | POST `/api/v1/battles/{id}/actions` | `{actionId, expectedRevision, attackId}` | 200 `BattleUpdate` for that action |
 | POST `/api/v1/battles/{id}/rematch` | Empty body or `{}` | 200 `BattleUpdate` for the successor battle |
 
-Use species, weapon, armour, cosmetic and attack IDs returned by the catalog. Trimmed names must contain 1–24 Unicode code points and have no control characters or line separators. Omitted or null `cosmetic` uses `ASH`. Create a character when the user confirms their choices. Keep cosmetic edits in the frontend draft before confirmation. Battle starts using the same character ID preserve its issued attributes and create independent fighters and equipment.
+Use species, weapon, armour, cosmetic and attack IDs returned by the catalog. Trimmed names must contain 1–24 Unicode code points and have no control characters or line separators. Omitted or null `cosmetic` uses `ASH`. Create a character when the player requests generated attributes. Cosmetic edits remain local until that request. The subsequent review and confirmation use the returned sheet. Battle starts using the same character ID preserve its issued attributes and create independent fighters and equipment.
 
 Each successful character or battle creation issues a new ID. Retain IDs from successful creation responses for subsequent requests.
+
+### F04 confirmation and F05 handoff
+
+The [creator](../frontend/src/character/Creator.tsx) posts only the normalized name and four catalog IDs. Java returns 201 and the issued sheet. The client checks the UUID, identity, loadout, cosmetic and attribute ranges before enabling confirmation. A failed or uncertain write leaves the choices available and requires an explicit retry. The character endpoint has no idempotency key, so a lost response can leave an unclaimed sheet until expiry.
+
+The [session](../frontend/src/character/CharacterSession.tsx) lives in the root layout. Only `useCharacter().stage.step === "confirmed"` exposes `stage.entry`. Its [ArenaEntry](../frontend/src/character/creation.ts) is a read-only object containing only `characterId` from the issued sheet. The review uses the server values directly. No URL, browser storage or cookie carries the reference.
+
+F04 makes no request to create a battle. F05 can use the confirmed entry for an explicit arena start. Reject missing or expired entries and return to the creator. The local one-hour cutoff starts at submission and can expire slightly early. The server remains authoritative. No character lookup endpoint exists to detect early eviction or a JVM restart. On a future battle-start `SESSION_NOT_FOUND`, call the session’s `invalidate()` to clear references and keep selections available for generation.
 
 ### Catalog
 
