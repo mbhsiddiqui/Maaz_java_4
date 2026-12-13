@@ -1,0 +1,2 @@
+# Preserve the Assignment 3 source bytes across platforms.
+legacy-java/**/*.java -text
