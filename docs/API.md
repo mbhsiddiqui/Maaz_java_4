@@ -9,6 +9,12 @@ cd backend
 
 On Windows, run `mvnw.cmd spring-boot:run` from `backend`. Use the same origin through the frontend proxy when integrating. JSON bodies use `Content-Type: application/json`. Field names and enum values are case-sensitive. The API rejects unknown fields and duplicate JSON keys.
 
+## Same-origin client (F03)
+
+The Next.js [handler](../frontend/src/app/api/v1/%5B...path%5D/route.ts) accepts the seven method/path combinations below. It builds the upstream URL from a fixed loopback host, a validated server-only port and the allowed path. It forwards no browser cookies, arbitrary headers, query strings or redirects. Writes reject foreign origins and cap raw JSON at 4096 bytes. Java retains validation, session isolation, throttling and receipt ownership. The handler preserves Retry-After and reports 503 for transport failure, 504 for the five-second deadline and 502 for a non-JSON upstream response.
+
+The [typed client](../frontend/src/lib/api/client.ts) validates incoming JSON with [Zod schemas](../frontend/src/lib/api/contracts.ts) and applies a 6.5-second outer deadline. Only health and catalog run in the F03 interface. The retry control repeats those reads on request. Writes never retry automatically.
+
 ## Endpoints
 
 | Method and path | Request body | Success |

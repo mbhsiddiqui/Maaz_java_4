@@ -17,7 +17,9 @@ Implement catalog, character creation, battle start, turn actions, state retriev
 
 Prompt: `Execute F02 only. Implement and test the Spring Boot REST API using the PRD contract and F01 domain. Freeze the actual API schemas in docs/API.md. No frontend or additional mechanics. Stop when backend gates pass.`
 
-## F03 — Next.js foundation and main menu (P0)
+## F03 — Next.js foundation, main menu and Babylon.js (P0)
+
+The owner expanded F03 to validate the WebGL2 lifecycle, an original animated glTF demo, static fallback, Audio V2 test chime, persistent preferences and Edge checks. New Game opens a labeled development placeholder with live health and catalog. Character creation requires separate F04 approval.
 Scaffold Next.js App Router with strict TypeScript, styling and compatible dependencies; root theme, responsive shell, main menu, how-to-play, routes and API client, typed contracts, loading/error states. Configure same-origin local rewrite or tightly scoped dev CORS. Main menu includes actual navigable destinations; disable unimplemented actions explicitly. Establish shared design tokens, semantic controls and basic settings. **Acceptance:** frontend runs, connects to real health/catalog endpoints, lint/typecheck/build pass, no secrets or hardcoded deployment URL, mobile and desktop navigation usable. No elaborate art yet.
 
 Prompt: `Execute F03 only. Build the Next.js foundation, main menu and typed backend API client. Match the approved architecture and use the actual API contract. Keep visual effects lightweight. Run frontend checks and stop.`
@@ -33,7 +35,7 @@ Build accessible battle HUD, combat log, resource indicators, three attack butto
 Prompt: `Execute F05 only. Make the entire gameplay loop work with the real Spring Boot backend before implementing advanced rendering. Add battle HUD, actions, log, result and rematch; verify a complete duel and state recovery. Stop.`
 
 ## F06 — 2.5D arena and character graphics (P0)
-Build one fixed-camera isometric/orthographic arena with depth, stone/runes, lighting, readable silhouettes, distinct species/equipment and reusable character preview. Use Three.js/R3F if compatible; prefer procedural geometry to asset hunting. Add a CSS/SVG fallback if WebGL unavailable. Do not introduce new combat mechanics or navigation. **Acceptance:** coherent visual identity, both characters clearly visible, selected gear represented, arena integrates without breaking F05, mobile layout readable, fallback playable, no unsupported external assets.
+Build one fixed-camera isometric/orthographic arena with depth, stone/runes, lighting, readable silhouettes, distinct species/equipment and reusable character preview. Reuse the F03 Babylon.js lifecycle; prefer procedural geometry to asset hunting. Add a CSS/SVG fallback if WebGL unavailable. Do not introduce new combat mechanics or navigation. **Acceptance:** coherent visual identity, both characters clearly visible, selected gear represented, arena integrates without breaking F05, mobile layout readable, fallback playable, no unsupported external assets.
 
 Prompt: `Execute F06 only. Upgrade the static arena and creator preview to a constrained 2.5D experience with distinct species and equipment. Preserve the functional backend-driven gameplay. Verify normal and fallback rendering, then stop.`
 
@@ -43,7 +45,7 @@ Implement reusable event-driven animation queue with three distinct attack style
 Prompt: `Execute F07 only. Implement event-driven combat animation and effects for all three attacks and outcomes. Never let animation generate gameplay results. Verify order, input locking, recovery and reduced motion. Stop.`
 
 ## F08 — Music and sound design (P0)
-Create or bundle licensed audio assets, menu ambience, battle track/variation, footsteps, attacks, hit/miss, equipment, battle-start and result cues. Use Howler or a simple approved alternative; separate music/SFX volume and mute, interaction-gated playback, transitions and cleanup. Record asset credits. **Acceptance:** music audible after user interaction, sound cues match events, mute/settings persist, no overlapping track leak, browser sound failure does not block gameplay, assets redistributable.
+Create or bundle licensed audio assets, menu ambience, battle track/variation, footsteps, attacks, hit/miss, equipment, battle-start and result cues. Use Babylon.js Audio V2; separate music/SFX volume and mute, interaction-gated playback, transitions and cleanup. Record asset credits. **Acceptance:** music audible after user interaction, sound cues match events, mute/settings persist, no overlapping track leak, browser sound failure does not block gameplay, assets redistributable.
 
 Prompt: `Execute F08 only. Add original or verified redistributable music and event-driven SFX to the existing game. Implement independent audio settings and verify playback lifecycle. Document attribution. Stop.`
 

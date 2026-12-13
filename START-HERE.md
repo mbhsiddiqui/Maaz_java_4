@@ -1,4 +1,6 @@
-# Start here
+# Original planning instructions
+
+For the implemented project, use [local setup](README.md) and [current progress](docs/PROGRESS.md). The following checklist records the initial planning handoff.
 
 1. Create a local `Maaz_java_4` working folder. Extract these planning files into it (AGENTS.md at root, docs/ beneath it). This package contains no implementation and no legacy source.
 2. Extract the verified Assignment 3 source ZIP into a separate temporary folder or place the verified source in `legacy-java/` without editing it. Do not overwrite an existing project. Keep the original ZIP as your own backup outside the repository.
@@ -10,6 +12,6 @@
 ## Reference documentation
 - Next.js static exports: https://nextjs.org/docs/app/guides/static-exports
 - Spring Boot requirements: https://docs.spring.io/spring-boot/system-requirements.html
-- React Three Fiber installation: https://r3f.docs.pmnd.rs/getting-started/installation
+- Babylon.js [model import](https://doc.babylonjs.com/features/introductionToFeatures/chap1/first_import/) and [Audio V2](https://doc.babylonjs.com/features/featuresDeepDive/audio/playingSoundsMusic/)
 - Codex workflow instructions: https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex
 - GitHub Wiki: https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages

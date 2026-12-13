@@ -44,7 +44,16 @@ python3 --version
 
 Start with one local Java process and a bounded, expiring in-memory session store. Bind to loopback and prefer a same-origin Next.js proxy. In F02, use server-generated opaque IDs, validate actions and expected revisions, and handle idempotent retries and conflicts atomically. Freeze REST payloads and error contracts in that feature. The frontend renders the Java snapshot and ordered events, including an armour change when an attack misses.
 
-The PRD’s rendering proposal uses a fixed 2.5D camera, Three.js and React Three Fiber with a playable non-WebGL fallback. Use procedural local assets, Howler for audio and UI animation where it conveys a game event. Keep controls operable with keyboard, reduced motion and audio disabled. Choose and lock dependencies when their features need them. [Product requirements](PRD.md)
+## ADR 001 — Babylon.js for visuals and audio
+
+Accepted in F03, December 13, 2026. The owner requested a technical trial replacing the original Three.js, React Three Fiber and Howler proposal. One engine supplies orthographic rendering, glTF import and Audio V2. Direct modular imports leave DOM ownership with React and avoid a rendering wrapper. This adds a substantial lazy graphics bundle and requires explicit resource teardown. The production Edge checks exercise both sides of that trade-off. WebGPU, physics, character rigs and the soundtrack are outside this decision.
+
+- **App Router.** Server pages provide the shell and development notice. The menu owns native dialogs, preferences and one decorative canvas. The separate create route loads [validated health and catalog](API.md#same-origin-client-f03) only. No server credentials or combat formulas enter the UI.
+- **Engine.** [Vista](../frontend/src/menu/Vista.tsx) waits for preferences, dynamically imports the engine in an effect and cancels stale mounts. [Lifecycle](../frontend/src/engine/lifecycle.ts) owns one WebGL2 engine, scene, resize observer and render callback per canvas. It stops on hidden documents, redraws on resize, and aborts loads, removes listeners and disposes Babylon resources on exit. Context loss or load failure leaves the local illustration and semantic controls usable. Re-enter the menu to try WebGL again.
+- **Presentation.** The [demo](../frontend/src/engine/sanctuary.ts) layers a faceted model over a segmented platform, rings and an illustrated valley. High caps density at 1.6 device pixels per CSS pixel. Low uses 0.75. Reduced motion freezes the scene and disables transitions. The device setting takes precedence. Future combat animation must consume ordered Java events and reconcile against the returned snapshot.
+- **Preferences.** Only normalized controls live in local storage under `aether.settings.v1`. Unavailable storage leaves changes in memory. Test sound starts a browser audio context during the click and lazily loads [Audio V2](../frontend/src/settings/audio.ts). Master and effects scale the one-shot bell. Zero gain or mute prevents playback. Changes to gain or closing settings cancel playback and release resources. Music volume is stored for F08.
+
+See [setup](../README.md), [asset licenses](ASSETS.md) and [acceptance evidence](PROGRESS.md).
 
 ## Migration requirements
 

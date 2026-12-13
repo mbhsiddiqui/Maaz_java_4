@@ -5,7 +5,7 @@
 | F00 | Legacy audit | PASS |
 | F01 | Java domain | PASS |
 | F02 | REST API | PASS |
-| F03 | Frontend foundation | NOT STARTED |
+| F03 | Frontend foundation and Babylon.js | PASS |
 | F04 | Character creation | NOT STARTED |
 | F05 | Playable combat and results | NOT STARTED |
 | F06 | 2.5D graphics | NOT STARTED |
@@ -100,3 +100,47 @@ python3 docs/checks/F02Smoke.py
 kill "$aether_backend_pid"
 git diff --check
 ```
+
+### F03 — PASS (December 13, 2026)
+
+- **Baseline.** Clean main at `e004ce047ed422f7bfd2bb5455cf4dc46a527be6`. Verified the actual F02 DTOs, error mapping, ordered exchange and receipt handling. No changes to Java or the archive.
+- **Delivered.** Added the [frontend](../frontend/) with App Router pages, semantic menu, dialogs, settings, Audio V2 chime, lazy WebGL2 scene, static alternative, original art, typed API schemas, loopback route handler, lockfile and automated tests. Updated .gitignore, AGENTS.md, START-HERE.md, README.md and docs/{API,ARCHITECTURE,ASSETS,FEATURES,PRD,PROGRESS}.md plus font licenses. [ADR 001](ARCHITECTURE.md#adr-001--babylonjs-for-visuals-and-audio) records the approved engine change.
+- **Backend.** Temurin 21.0.13.1, wrapper Maven 3.9.12 and Boot 3.5.16 passed 115 domain and 25 API tests with no failures, errors or skips. All 16 legacy SHA-256 hashes matched before and after. The live F02 smoke passed all seven endpoints, duplicate actions, stale recovery, knockout, rematch and the chunked limit.
+- **Frontend.** Node 24.24.0 and npm 11.21.3. Clean install, ESLint, strict checking, 11 Node tests, production build and 18 Playwright tests passed. Full and production npm audits reported zero known vulnerabilities. The installed React lint plugin still requires ESLint 9 or earlier. ESLint 9.39.5 emits a deprecation warning.
+- **Live checks.** Both listeners were loopback-only. Edge loaded health and catalog through Next. With the test JAR stopped, /create showed a 503 recovery message. Restarting the JAR and choosing Retry restored Human, Orc and Elf without a reload. The Node tests cover timeout, malformed JSON and invalid data. The browser suite checks gateway restrictions and malformed catalog recovery.
+- **Browser.** Headless Microsoft Edge 159.0.4402.55 on macOS arm64 reported WebGL2 via ANGLE Metal on Apple M3 Pro. A 90-frame sample on an 835 × 835 canvas at 1440 × 900 measured 58.08 FPS using color buffer clears over 1532.3 ms. This is a short local sample. The model loaded and moved. Tests observed one active loop through three return trips, resize and quality changes, visibility events, reduced motion and fallback on missing model, unavailable WebGL or context loss. Audio V2 played a non-silent buffer after a gesture, ended and closed the context. Speaker output was not independently measured.
+- **Review and repairs.** Inspected desktop, tablet, mobile, fallback, settings and catalog screenshots. Centered Credits and corrected satellite shard positioning. Fixed focus on the decorative canvas, rapid dialog switching and an SVG rounding difference between Node and Edge. Two development reloads passed after the fix with one ready canvas and no hydration errors. Keyboard, focus restoration and axe WCAG A/AA checks passed on the tested menu, settings and placeholder views. No unexpected console errors in the final menu tests.
+- **Evidence.** Local, ignored `frontend/evidence/` holds menu-{1440,768,390,320,1024}.png, settings.png, create.png, fallback.png, offline.png, recovered.png and performance.json. The browser suite regenerates the main captures. The offline and recovered pair came from a separate stop/restart check.
+- **Limitations and next step.** No open F03 blocker. Testing covered Edge on one Mac using resized viewports. Music volume awaits F08 content. New Game leads to an explicit preview only. F04 Character Creation and Interactive Preview awaits owner authorization.
+
+Commands from the repository root. The offline cache location is specific to this Mac. Use the [ordinary setup](../README.md) elsewhere.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
+export PATH="$JAVA_HOME/bin:$PATH"
+export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+cd backend
+./mvnw -v
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ..
+java -jar backend/target/aether-backend-0.1.0-SNAPSHOT.jar
+# Separate terminal with the JAR running
+python3 docs/checks/F02Smoke.py
+cd frontend
+export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
+npm ci --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm audit
+npm audit --omit=dev
+npm run build
+npm start
+# In frontend/ with both services up
+npm run test:e2e -- --reporter=list
+# Development smoke separately with the production listener stopped
+npm run dev
+```
+
+The final repeat used `node node_modules/next/dist/bin/next start -H 127.0.0.1` to retain the listener PID for cleanup, `curl -fs http://127.0.0.1:3000/api/v1/health` and `lsof -nP -a -p "$frontend_pid,$backend_pid" -iTCP -sTCP:LISTEN -Fn`. The temporary services were stopped after verification.
