@@ -17,7 +17,7 @@ public enum AttackType {
         return displayName;
     }
 
-    int thresholdIncrease() {
+    public int thresholdIncrease() {
         return thresholdIncrease;
     }
 }

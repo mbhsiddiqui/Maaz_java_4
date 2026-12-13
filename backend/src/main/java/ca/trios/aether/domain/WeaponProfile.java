@@ -38,6 +38,14 @@ public enum WeaponProfile {
         return dexterityRating;
     }
 
+    public int baseHitThreshold() {
+        return baseHitThreshold;
+    }
+
+    public int maxHitRoll() {
+        return hitRollBound;
+    }
+
     public double hitProbability(int dexterity, ArmourProfile armour, AttackType attack) {
         int threshold = hitThreshold(dexterity, armour, attack);
         return (double) Math.clamp(hitRollBound - threshold + 1, 0, hitRollBound) / hitRollBound;

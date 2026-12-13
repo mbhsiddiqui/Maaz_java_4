@@ -1,0 +1,116 @@
+# Echoes of Aether REST API
+
+The backend listens on `http://127.0.0.1:8080`. Use Java 21 and the repository's Maven wrapper.
+
+```sh
+cd backend
+./mvnw spring-boot:run
+```
+
+On Windows, run `mvnw.cmd spring-boot:run` from `backend`. Use the same origin through the frontend proxy when integrating. JSON bodies use `Content-Type: application/json`. Field names and enum values are case-sensitive. The API rejects unknown fields and duplicate JSON keys.
+
+## Endpoints
+
+| Method and path | Request body | Success |
+|---|---|---|
+| GET `/api/v1/health` | — | 200 `{"status":"UP"}` |
+| GET `/api/v1/catalog` | — | 200 `Catalog` |
+| POST `/api/v1/characters` | `{name, species, weapon, armour, cosmetic?}` | 201 `CharacterSheet` |
+| POST `/api/v1/battles` | `{characterId}` | 201 `BattleUpdate` with no events |
+| GET `/api/v1/battles/{id}` | — | 200 `BattleUpdate` with the most recent exchange, if any |
+| POST `/api/v1/battles/{id}/actions` | `{actionId, expectedRevision, attackId}` | 200 `BattleUpdate` for that action |
+| POST `/api/v1/battles/{id}/rematch` | Empty body or `{}` | 200 `BattleUpdate` for the successor battle |
+
+Use species, weapon, armour, cosmetic and attack IDs returned by the catalog. Trimmed names must contain 1–24 Unicode code points and have no control characters or line separators. Omitted or null `cosmetic` uses `ASH`. Create a character when the user confirms their choices. Keep cosmetic edits in the frontend draft before confirmation. Battle starts using the same character ID preserve its issued attributes and create independent fighters and equipment.
+
+Each successful character or battle creation issues a new ID. Retain IDs from successful creation responses for subsequent requests.
+
+### Catalog
+
+| Field | List entries |
+|---|---|
+| `species` | `{id, name, maxHealth, strength, dexterity}`. Each attribute is an inclusive integer range `{min, max}`. |
+| `weapons` | `{id, name, baseDamage, dexterityRating, baseHitThreshold, maxHitRoll}`. Hit rolls start at 1. |
+| `armour` | `{id, name, initialProtection, dexterityRating}` |
+| `attacks` | `{id, name, thresholdIncrease}` |
+| `cosmetics` | Cosmetic ID strings |
+
+Equipment dexterity ratings are modifiers. The dexterity in an attribute snapshot is the fighter's static base attribute.
+
+### Snapshots
+
+| Type | Fields |
+|---|---|
+| `CharacterSheet` | `id` (UUID), `name` (string), `cosmetic` (ID), `loadout`, `attributes` |
+| `loadout` | `{species, weapon, armour}` as catalog IDs |
+| `attributes` | Integer `{maxHealth, strength, dexterity}` |
+| `Fighter` | `{name, cosmetic, loadout, attributes, health, protection}`. Health is current HP. Protection is current armour protection and may become negative. |
+| `BattleUpdate` | `{battle, events}` |
+| `battle` | `id` (UUID), `revision` (integer), `phase`, `turn`, `winner`, `turnsResolved` (integer), `player` and `enemy` (`Fighter`), `availableAttacks` (attack IDs) |
+
+Battle phase is `PLAYER_TURN`, `PLAYER_WON` or `ENEMY_WON` in a returned snapshot. The intermediate `ENEMY_TURN` phase appears in events. `turn` and `winner` are each `PLAYER`, `ENEMY` or null. A battle starts on the player turn at revision 0. Each successful action advances revision once. `turnsResolved` counts attacks, including misses and the automatic enemy response.
+
+### Combat events
+
+Process the `events` array in order, then reconcile with `battle`. The event ID is stable within a battle. Sequence starts at 1 and advances per attack. `damage` is actual HP lost, capped at the target's health before the attack. Protection may decrease on a miss. The last event of a finished battle includes the winner and has a null `nextTurn`. A finishing player attack produces one event.
+
+An opening exchange in which the player misses against Windwoven armour and the enemy hits can return the following `events` array.
+
+```json
+[
+  {
+    "id": "b98d0316-1dd4-432e-8c6e-9feeec50cb7d:1",
+    "sequence": 1,
+    "actor": "PLAYER",
+    "target": "ENEMY",
+    "attack": "CRUSHING_BLOW",
+    "hit": false,
+    "damage": 0,
+    "healthBefore": 80,
+    "healthAfter": 80,
+    "protectionBefore": 50,
+    "protectionAfter": 49,
+    "phaseAfter": "ENEMY_TURN",
+    "nextTurn": "ENEMY",
+    "winner": null
+  },
+  {
+    "id": "b98d0316-1dd4-432e-8c6e-9feeec50cb7d:2",
+    "sequence": 2,
+    "actor": "ENEMY",
+    "target": "PLAYER",
+    "attack": "SWIFT_STRIKE",
+    "hit": true,
+    "damage": 51,
+    "healthBefore": 80,
+    "healthAfter": 29,
+    "protectionBefore": 50,
+    "protectionAfter": 44,
+    "phaseAfter": "PLAYER_TURN",
+    "nextTurn": "PLAYER",
+    "winner": null
+  }
+]
+```
+
+## Retries and recovery
+
+Treat server-issued character and battle UUIDs as opaque. Generate a new UUID for `actionId` for each new action and send the revision from the last authoritative snapshot. After a timeout, resend the same action ID, revision and attack ID. The last 32 successful commands per battle retain their original snapshots and events for exact retries, even if the battle has since advanced. An exact retry after receipt eviction receives a stale-revision conflict. Compare revisions before applying a retry response and use event IDs to suppress repeat presentation.
+
+A rematch requires a finished battle. It keeps the player's name, cosmetic and loadout, rolls fresh attributes and equipment for both fighters, and selects an opponent using the continuing arena RNG stream. Each finished battle has one successor ID. A retry on the same finished battle returns its successor's current update. Keep the successor ID for subsequent actions.
+
+Errors use `{code, message, battle?}`. Conflicts include the current battle snapshot. After a conflict that leaves the player turn open, reconcile with that snapshot or GET the latest update before submitting a new action. A missing or expired battle requires starting a new one.
+
+| Status | Codes and meaning |
+|---|---|
+| 400 | `INVALID_REQUEST` for invalid IDs, selections, fields or JSON |
+| 404 | `SESSION_NOT_FOUND` for unknown or expired IDs. `NOT_FOUND` for unknown endpoints. |
+| 405 | `METHOD_NOT_ALLOWED` for an unsupported method |
+| 406 | `NOT_ACCEPTABLE` when the client excludes `application/json` |
+| 409 | `STALE_REVISION`, `ACTION_ID_CONFLICT` for changed input on a retained ID, `BATTLE_FINISHED`, or `BATTLE_IN_PROGRESS` when a rematch is premature |
+| 413 | `REQUEST_TOO_LARGE` for a body over 4096 bytes |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` for a request body sent with the wrong content type |
+| 429 | `CAPACITY_REACHED` when the store is full, or `RATE_LIMITED` with `Retry-After` in seconds |
+| 500 | `INTERNAL_ERROR` for an unexpected failure |
+
+Defaults are 512 character sessions with a one-hour lifetime and 256 battle sessions with a two-hour lifetime. Lifetimes start at creation. GETs, actions and retries leave expiration unchanged. There is a shared limit of 240 POST requests per one-minute window. Restarting the process clears its sessions.

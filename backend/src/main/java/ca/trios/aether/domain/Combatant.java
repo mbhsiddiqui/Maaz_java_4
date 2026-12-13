@@ -10,9 +10,14 @@ public final class Combatant {
     private int health;
 
     static Combatant roll(Loadout loadout, Supplier<RandomSource> randomSources) {
+        return create(loadout, null, randomSources);
+    }
+
+    static Combatant create(Loadout loadout, Attributes issuedAttributes, Supplier<RandomSource> randomSources) {
         RandomSource weaponRandom = randomSources.get();
         Armour armour = new Armour(loadout.armour(), randomSources.get());
-        Attributes attributes = loadout.species().rollAttributes(randomSources.get());
+        Attributes attributes = issuedAttributes != null ? issuedAttributes
+                : loadout.species().rollAttributes(randomSources.get());
         return new Combatant(loadout, attributes, weaponRandom, armour);
     }
 

@@ -4,7 +4,7 @@
 |---|---|---|
 | F00 | Legacy audit | PASS |
 | F01 | Java domain | PASS |
-| F02 | REST API | NOT STARTED |
+| F02 | REST API | PASS |
 | F03 | Frontend foundation | NOT STARTED |
 | F04 | Character creation | NOT STARTED |
 | F05 | Playable combat and results | NOT STARTED |
@@ -66,4 +66,37 @@ javac -version
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
 jdeps -s target/aether-backend-0.1.0-SNAPSHOT.jar
 javap -verbose -classpath target/aether-backend-0.1.0-SNAPSHOT.jar ca.trios.aether.domain.Battle
+```
+
+### F02 — PASS (December 13, 2026)
+
+- **Starting checkpoint.** Clean `main` at `ce1550d7deddec3dfb2ed0404b9ee49b391e79a6`.
+- **Delivered.** Implemented all seven versioned JSON endpoints using Spring Boot 3.5.16 and the F01 Java domain. The API returns ordered attack events and authoritative snapshots, handles revision conflicts and concurrent retries, and enforces bounded expiring stores, bounded receipts, request validation, and write-rate and body-size limits.
+- **Changed paths.** Updated [backend/pom.xml](../backend/pom.xml) and the domain's initialization and profile accessors. Added the Boot entry point, API, application/session and configuration code under [backend/src/main](../backend/src/main), the [API integration tests](../backend/src/test/java/ca/trios/aether/api/ArenaApiTest.java), the [HTTP smoke check](checks/F02Smoke.py) and the [API contract](API.md).
+- **Decisions.** Start battles with the character's issued attributes. A completed battle gets one successor on rematch, preserving name, cosmetic, loadout and the arena RNG stream while rerolling both combatants. Serialize the full player/enemy exchange together with revision and receipt updates. Give characters and battles fixed lifetimes.
+- **Checks.** All 16 legacy SHA-256 hashes passed. Java 21.0.13.1 and Maven 3.9.12 ran 25 API cases and all 115 F01 tests with zero failures, errors or skips. Packaging produced an executable Boot JAR. Live HTTP exercised all seven endpoints, duplicate and stale actions, knockout, rematch and the chunked request size limit. The process listened only on `127.0.0.1:8080` and shut down after the smoke check. API integration tests also verified capacity, expiry, write throttling and absence of a permissive CORS header.
+- **Known defects.** None found in F02.
+- **Next feature.** F03 — Next.js foundation and main menu.
+
+Verification commands from the repository root on macOS. The temporary Maven cache path is specific to this verification environment.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
+export PATH="$JAVA_HOME/bin:$PATH"
+export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+cd backend
+./mvnw -v
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" -Dtest=ArenaApiTest test
+./mvnw -U -B -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ..
+"$JAVA_HOME/bin/java" -jar backend/target/aether-backend-0.1.0-SNAPSHOT.jar > /tmp/aether-f02-http.log 2>&1 &
+aether_backend_pid=$!
+# Wait for the health URL to return 200 before exercising the listener.
+curl -fsS --max-time 1 http://127.0.0.1:8080/api/v1/health
+lsof -nP -a -p "$aether_backend_pid" -iTCP -sTCP:LISTEN -Fn
+python3 docs/checks/F02Smoke.py
+kill "$aether_backend_pid"
+git diff --check
 ```

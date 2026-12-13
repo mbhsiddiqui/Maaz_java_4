@@ -31,14 +31,23 @@ public final class Battle {
 
     /** The supplier creates a fresh source for the arena and for each fighter's weapon, armour and attributes. */
     public static Battle start(Loadout playerLoadout, Supplier<RandomSource> randomSources) {
-        Objects.requireNonNull(playerLoadout, "Player loadout is required");
-        return new Battle(playerLoadout, randomSources);
+        return startBattle(playerLoadout, null, randomSources);
     }
 
-    private Battle(Loadout playerLoadout, Supplier<RandomSource> randomSources) {
-        this.randomSources = Objects.requireNonNull(randomSources, "Random source supplier is required");
-        this.arenaRandom = randomSources.get();
-        initialize(playerLoadout);
+    public static Battle start(Loadout playerLoadout, Attributes issuedAttributes, Supplier<RandomSource> randomSources) {
+        return startBattle(playerLoadout, Objects.requireNonNull(issuedAttributes), randomSources);
+    }
+
+    private static Battle startBattle(Loadout loadout, Attributes attributes, Supplier<RandomSource> randomSources) {
+        Objects.requireNonNull(loadout, "Player loadout is required");
+        Objects.requireNonNull(randomSources, "Random source supplier is required");
+        return new Battle(loadout, attributes, randomSources, randomSources.get());
+    }
+
+    private Battle(Loadout loadout, Attributes attributes, Supplier<RandomSource> randomSources, RandomSource arenaRandom) {
+        this.randomSources = randomSources;
+        this.arenaRandom = arenaRandom;
+        initialize(loadout, attributes);
     }
 
     public Snapshot snapshot() {
@@ -59,15 +68,24 @@ public final class Battle {
     }
 
     public Snapshot rematch(Loadout playerLoadout) {
-        if (!phase.isFinished()) {
-            throw new IllegalStateException("The battle must finish before a rematch");
-        }
-        initialize(Objects.requireNonNull(playerLoadout, "Player loadout is required"));
+        requireFinished();
+        initialize(Objects.requireNonNull(playerLoadout, "Player loadout is required"), null);
         return snapshot();
     }
 
-    private void initialize(Loadout playerLoadout) {
-        Combatant freshPlayer = Combatant.roll(playerLoadout, randomSources);
+    public Battle startRematch() {
+        requireFinished();
+        return new Battle(player.snapshot().loadout(), null, randomSources, arenaRandom);
+    }
+
+    private void requireFinished() {
+        if (!phase.isFinished()) {
+            throw new IllegalStateException("The battle must finish before a rematch");
+        }
+    }
+
+    private void initialize(Loadout playerLoadout, Attributes issuedAttributes) {
+        Combatant freshPlayer = Combatant.create(playerLoadout, issuedAttributes, randomSources);
         // Replay retains the arena's choice stream and creates fresh fighter streams.
         Loadout enemyLoadout = new Loadout(choose(Species.values()), choose(WeaponProfile.values()),
                 choose(ArmourProfile.values()));
