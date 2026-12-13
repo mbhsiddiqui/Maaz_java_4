@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useBattle } from "@/battle/BattleProvider";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError, createClient } from "@/lib/api/client";
@@ -10,6 +12,17 @@ import Creator from "@/character/Creator";
 const api = createClient();
 
 export default function Catalog() {
+  const { duel } = useBattle();
+  const router = useRouter();
+  useEffect(() => {
+    if (duel) router.replace("/arena");
+  }, [duel, router]);
+  if (duel) return <Link className="small-button" href="/arena">Resume duel</Link>;
+  return <Roster/>;
+}
+
+function Roster() {
+  const { uncertain, pending } = useBattle();
   const [attempt, retry] = useState(0);
   const [result, show] = useState<{ error: string } | { data: CatalogData } | null>(null);
 
@@ -39,7 +52,7 @@ export default function Catalog() {
       <Link href="/"><span aria-hidden="true">‹ </span>Return to menu</Link>
       <h1>Character creation</h1>
       <div role={data ? "status" : undefined} className="connection">{data && <>
-        Arena online<span className="sr-only"> · {data.species.map(s => s.name).join(" · ")}</span>
+        {pending ? "Connecting…" : uncertain ? "Check connection" : "Arena online"}<span className="sr-only"> · {data.species.map(s => s.name).join(" · ")}</span>
       </>}</div>
     </header>
     {data ? <Creator data={data} /> : <div className="panel text-center">

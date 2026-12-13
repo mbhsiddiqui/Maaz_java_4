@@ -25,3 +25,9 @@ Both fonts are unmodified Latin subsets served from the locked Fontsource packag
 - [EB Garamond](https://github.com/octaviopardo/EBGaramond12), 500, EB Garamond Project Authors. [License](licenses/eb-garamond.txt).
 
 Babylon.js core and loaders are Apache-2.0 software. The scene requires no external texture, model, decoder or soundtrack service.
+
+## F05 arena assets
+
+The [arena](../frontend/src/engine/arena.ts) adds original procedural stone, ring inlays, markings, lighting and simple shadows. It reuses the valley, palettes, [temporary champions](../frontend/src/engine/champion.ts) and portrait emblems. The [attack symbols](../frontend/src/battle/Actions.tsx) are original inline SVG. No external assets, additional dependencies, animations or audio files were acquired.
+
+F04 remains functionally accepted. Final artistic approval of the characters is outstanding. F06 must replace or substantially overhaul them, verify license terms and public repository redistribution rights for all model, texture, equipment and animation files, and verify animation compatibility. Owner visual approval is required before F07.

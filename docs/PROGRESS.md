@@ -7,8 +7,8 @@
 | F02 | REST API | PASS |
 | F03 | Frontend foundation and Babylon.js | PASS |
 | F04 | Character creation and interactive preview | PASS |
-| F05 | Playable combat and results | NOT STARTED |
-| F06 | 2.5D graphics | NOT STARTED |
+| F05 | Playable combat, basic arena and results | PASS |
+| F06 | Professional characters, equipment and detailed arena | NOT STARTED |
 | F07 | Animation | NOT STARTED |
 | F08 | Audio | NOT STARTED |
 | F09 | Iterations and polish | NOT STARTED |
@@ -185,6 +185,56 @@ curl -fs http://127.0.0.1:3000/api/v1/health
 lsof -nP -a -p "$frontend_pid,$backend_pid" -iTCP -sTCP:LISTEN -Fn
 npm run test:e2e -- --reporter=list
 kill "$frontend_pid" "$backend_pid"
+cd ..
+shasum -a 256 -c docs/legacy-java.sha256
+git diff --cached --check
+```
+
+### F05 — PASS (December 13, 2026)
+
+- **Starting point.** Clean main at `59ac9b82ba6551ffae6d8244359bd0d4e5dd884b`. The owner expanded F05 to include the basic arena, shared model provider, DOM fallback and restrained feedback. F04 remains functionally accepted.
+- **Changed paths.** Added frontend/src/app/arena, frontend/src/battle, engine/{arena,character}.ts, settings/usePreferences.ts, tests/battle.test.ts and tests/browser/arena.spec.ts under frontend. Updated the layout, catalog, creator, character session, preview, API client, menu, README and docs/{API,ARCHITECTURE,ASSETS,FEATURES,PRD,PROGRESS,SESSION-3}.md. No Java, original, dependency, proxy or existing test changes.
+- **Gameplay.** Explicit confirmed entry uses characterId. A synchronous lock guards one in-memory duel. The client checks responses, displays server attributes and signed protection, queues actual events, then exposes the next legal action or results. [API recovery](API.md#f05-client-recovery) covers uncertain creation, exact receipts, conflict reads and rematch successors. Java retains all mechanics, opponent generation, fresh rolls, independent equipment and continuous arena RNG. [Architecture](ARCHITECTURE.md#f05-arena) describes the shared preview and arena boundary.
+- **Automated checks.** 219 passed with no skips. Maven 3.9.12 on Temurin 21.0.13.1 passed 115 domain and 25 API tests, including deterministic parity, bounded sessions, expiry, atomicity and rematches. All 16 SHA-256 checks passed before and after. Node 24.24.0 and npm 11.21.3 passed clean install, lint, strict types, production build, 35 unit and 44 Edge tests (18 F03, 13 F04, 13 F05). Both npm audits reported zero known vulnerabilities. Existing ESLint 9 deprecation remains. No separate Java advisory scan.
+- **Live checks.** Production Next and Spring Boot listened only on loopback. Verified real character handoff, both outcomes, all attacks, repeated rematches, fresh entry after results, menu return and complete non-WebGL play. Exercised a real revision conflict and deliberately dropped real creation and action responses. A separate live outage and JVM restart returned the expected unavailable and expired states. Created a new character and re-entered. Controlled responses covered rate limiting, missing IDs, signed Windwoven wear on misses, missing history and both terminal paths. No production RNG changes.
+- **Presentation.** Inspected screenshots at 1440 × 900, 768 × 1024 and 390 × 844. Checked keyboard play, Escape and focus restoration, axe scans of combat and results, reduced motion, context loss during a strike, static rendering and old canvas inactivity. Fixed chronicle semantics, mobile stat wrapping, creator resize behavior and hidden turn labels extending the document. Verified a 21-turn log scrolled internally on desktop and mobile. No unexpected console or hydration errors, stuck queues or duplicate writes observed.
+- **Evidence.** Local ignored frontend/evidence/arena-*.png includes introduction, player, retaliation, chronicle, live-victory, live-defeat, rematch, mobile, tablet, fallback, retry, uncertain-entry, offline and restart. In headless Edge 159.0.4402.55 on macOS arm64, WebGL2 via ANGLE Metal on Apple M3 Pro, 90 color-buffer clear timestamps over 1483.3 ms yielded 60.00 FPS at 1440 × 430 on High. The preview measured 59.97 FPS at 546 × 552. See arena-performance.json and character-performance.json.
+- **Limitations.** One Mac with emulated viewports, automated accessibility checks and short frame samples. No physical device, manual screen-reader or long-term GPU memory certification. Reload loses the tab’s references. An uncertain entry can leave an unclaimed session until expiry. GET returns only the last exchange. No known F05 blocker.
+- **Next.** [Session 3 handoff](SESSION-3.md). Await authorization for F06. Temporary characters require replacement or substantial overhaul, licensing and public redistribution checks, animation compatibility and owner visual approval before F07. The release has no final art approval.
+
+Commands from the repository root. The Maven cache is machine-specific. The sandbox blocked listener sockets and registry access. The stalled sandbox build was stopped and the production build succeeded with local worker sockets available.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
+cd backend
+./mvnw -v
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ../frontend
+mkdir -p evidence
+npm ci --no-fund
+npm audit
+npm audit --omit=dev
+node --test tests/battle.test.ts
+npm run lint
+npm run typecheck
+npm test
+npm run build
+# Separate terminals from frontend/ with the same environment
+java -jar ../backend/target/aether-backend-0.1.0-SNAPSHOT.jar
+node node_modules/next/dist/bin/next start -H 127.0.0.1
+# With both listeners active
+curl -fsS http://127.0.0.1:3000/api/v1/health
+lsof -nP -iTCP:3000 -iTCP:8080 -sTCP:LISTEN
+npm run test:e2e -- arena.spec.ts --reporter=list
+npm run test:e2e -- character.spec.ts -g 'explicit confirmation' --reporter=list
+npm run test:e2e -- --reporter=list
+# Additional local-only Edge probe, outside the regression counts
+node evidence/f05-inspect.mjs --restart
+# Stop the test JAR at the outage prompt and restart it at the next prompt
+node evidence/f05-inspect.mjs
+# Both temporary listeners stopped with Ctrl+C after verification
 cd ..
 shasum -a 256 -c docs/legacy-java.sha256
 git diff --cached --check

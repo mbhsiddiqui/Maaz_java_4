@@ -29,15 +29,11 @@ The owner’s F04 instructions supersede the earlier battle-start requirement. C
 
 Prompt: `Execute F04 only. Build the complete character creator using the real catalog and character API. Ensure server-owned attributes and equipment, a responsive preview and confirmation without starting a battle. Verify and stop.`
 
-## F05 — End-to-end playable battle and results (P0)
-Build accessible battle HUD, combat log, resource indicators, three attack buttons, state transitions, actual server event rendering, duplicate-input prevention and network recovery. Use lightweight static silhouettes initially. Implement results, rematch, return to menu/new character, and loss/victory paths. Reconcile state from server. **Acceptance:** a complete duel can be played from main menu through results; all attacks work when permitted, invalid turns rejected, no duplicate processing, rematch fresh, no client-side calculations. Verify with both running services. This is the first playable milestone.
+## F05 — Playable combat, basic arena and results (P0)
+The owner expanded F05 to include the basic Babylon.js arena, a shared character provider and simple ordered feedback. Require live confirmed entry, server-owned combat, all three attacks, signed protection, accessible controls and chronicle, safe retries, stale-state recovery, both outcomes and repeated rematches. Verify desktop, tablet, mobile and complete fallback play. See [progress](PROGRESS.md).
 
-Prompt: `Execute F05 only. Make the entire gameplay loop work with the real Spring Boot backend before implementing advanced rendering. Add battle HUD, actions, log, result and rematch; verify a complete duel and state recovery. Stop.`
-
-## F06 — 2.5D arena and character graphics (P0)
-Build one fixed-camera isometric/orthographic arena with depth, stone/runes, lighting, readable silhouettes, distinct species/equipment and reusable character preview. Reuse the F03 Babylon.js lifecycle; prefer procedural geometry to asset hunting. Add a CSS/SVG fallback if WebGL unavailable. Do not introduce new combat mechanics or navigation. **Acceptance:** coherent visual identity, both characters clearly visible, selected gear represented, arena integrates without breaking F05, mobile layout readable, fallback playable, no unsupported external assets.
-
-Prompt: `Execute F06 only. Upgrade the static arena and creator preview to a constrained 2.5D experience with distinct species and equipment. Preserve the functional backend-driven gameplay. Verify normal and fallback rendering, then stop.`
+## F06 — Professional character models, equipment and detailed arena environment (P0)
+Requires separate owner authorization. F04 is functionally accepted. Its procedural champions are temporary and lack final artistic approval. Replace or substantially overhaul them across the preview and arena. Verify asset licensing, public repository redistribution rights and animation compatibility. Preserve Java authority, the shared presentation boundary, fallback and performance. Obtain explicit owner visual approval before F07. [Session 3 handoff](SESSION-3.md)
 
 ## F07 — Combat animation and effects (P0)
 Implement reusable event-driven animation queue with three distinct attack styles, anticipation, impact/miss, reactions, return to position and outcome animations. Play ordered server events; update HUD at appropriate event milestones and reconcile with final state. Add particles, subtle camera motion if desired, reduced-motion path, animation timeout/cancellation and no repeated event replay. **Acceptance:** animations correspond to actual hits/misses and damage, inputs lock and recover, all attacks visually distinguishable, reduced motion and rematch function without stuck states. Test ordering and cleanup.

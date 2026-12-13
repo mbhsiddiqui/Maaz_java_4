@@ -40,6 +40,8 @@ export function createClient(transport: typeof fetch = fetch, timeoutMs = 6500) 
         const retry = Number(response.headers.get("retry-after"));
         throw new ApiError(error.data.code, error.data.message, error.data.battle, retry > 0 ? retry : undefined);
       }
+      const expected = route === "battles" || route === "characters" ? 201 : 200;
+      if (response.status !== expected) throw invalid();
       const result = schema.safeParse(data);
       if (!result.success) throw invalid();
       return result.data;

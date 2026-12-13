@@ -1,0 +1,182 @@
+.arena {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto auto minmax(clamp(19rem,40svh,36rem),1fr) auto;
+  isolation: isolate;
+  background: linear-gradient(#050a14 2%, #07101de8 18%, #04102336 44%, #060e1a7d 65%, #030815 87%),
+    url(/art/vale.webp) 64% center / cover;
+  --inset: max(3vw, (100vw - 84rem) / 2);
+  --gold: var(--color-brass);
+  --teal: var(--color-aether);
+}
+.arena-bar, .duel-hud, .console-zone { padding-inline: var(--inset); }
+.arena-bar, .arena-bar div, .arena-bar button, .vitals, .equipment-line,
+.equipment-line span, .turn-status, .recovery { display: flex; align-items: center; }
+.arena-bar {
+  justify-content: space-between;
+  border-bottom: var(--trim);
+  background: #060c17bd;
+  min-height: 3.7rem;
+}
+.arena-bar button, .skip, .exit { min-height: 44px; gap: .5rem; }
+.arena-bar button:hover, .skip:hover, .exit:hover { color: var(--teal); }
+.arena-bar div { gap: 1.3rem; }
+.arena-bar div button { width: 44px; justify-content: center; color: var(--gold); }
+.arena-bar button span { font: 1.65rem/1 Georgia, serif; color: var(--gold); }
+.arena-bar h1, .turn-count, .fighter h2, .chronicle h2, .attacks button, .results :is(h3,.play) {
+  font: 600 1.25rem/1.3 var(--font-display);
+  color: var(--gold);
+}
+.arena-bar h1 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  letter-spacing: .21em;
+  text-transform: uppercase;
+}
+.network { font-size: 1.06rem; color: var(--teal); }
+.network::before { content: "◆"; margin-right: .5rem; font-size: .65em; }
+.duel-hud {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0,1fr) 9rem minmax(0,1fr);
+  padding-top: 1.1rem;
+  background: linear-gradient(#07101c,transparent);
+  text-shadow: 0 1px 5px #000;
+}
+.fighter:last-child { text-align: right; }
+.fighter:last-child :is(.vitals,.equipment-line) { flex-direction: row-reverse; }
+.vitals { justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; }
+.vitals h2, .finalists h3 { overflow-wrap: anywhere; }
+.vitals h2 { color: var(--color-ivory); font-size: clamp(1.3rem,1.96vw,1.85rem); }
+.vitals span { color: var(--teal); font-variant-numeric: tabular-nums; }
+.fighter:last-child .vitals span { color: #ffc1a5; }
+.life { height: .95rem; border: 1px solid #e6c388bf; margin: .45rem 0; background: #030b19; padding: 2px; transform: skewX(-23deg); }
+.life i { display: block; height: 100%; background: linear-gradient(#75efe4,#199b97); transition: width .32s; }
+.fighter:last-child .life { transform: skewX(23deg); }
+.fighter:last-child .life i { margin-left: auto; background: linear-gradient(#ffbe91,#bd5041); }
+.attributes-line { font-size: 1.13rem; }
+.equipment-line { flex-wrap: wrap; gap: .15rem 1rem; margin-top: .35rem; font-size: 1.1rem; color: #ffdfa8; }
+.equipment-line span { gap: .35rem; }
+.equipment-line svg { width: 1.45rem; }
+.turn-count { align-self: start; justify-self: center; text-align: center; font-size: .85rem; letter-spacing: .11em; padding: .5rem .8rem; border-block: var(--trim); }
+.turn-count strong { display: block; font-size: 1.7rem; color: var(--color-ivory); }
+.battleground {
+  position: relative;
+  grid-row: 3;
+  background: radial-gradient(ellipse at 50% 68%, #32f6d54d, transparent 56%);
+  overflow: hidden;
+}
+.battleground canvas, .portraits { position: absolute; inset: 0; width: 100%; height: 100%; }
+.battleground canvas[data-state=ready] + .portraits { display: none; }
+.battleground canvas:not([data-state=ready]) { opacity: 0; }
+.portraits { display: flex; justify-content: space-evenly; align-items: center; }
+.portraits::before {
+  content: ""; position: absolute; inset: 62% 4% 4%; background: radial-gradient(ellipse,#157372,#0d2236 54%,#1e4853 56%,#141d2e 60%);
+  border-radius: 50%; border: 6px double #ba9766; box-shadow: 0 15px #071423;
+}
+.portraits .illustration { position: relative; inset: auto; width: min(32%,27svh); aspect-ratio: 1; display: block; }
+.portraits .illustration div { border: 4px double var(--gold); border-radius: 50%; width: 100%; max-height: none; overflow: hidden; }
+.portraits .illustration div svg { width: 100%; }
+.portraits .illustration > svg { position: absolute; bottom: 0; left: 0; width: 32%; padding: 4%; background: #0e2139; color: var(--gold); border-radius: 50%; border: var(--trim); }
+.portraits .illustration > svg:last-child { left: auto; right: 0; }
+.portraits[data-winner=PLAYER] .illustration:last-child, .portraits[data-winner=ENEMY] .illustration:first-child { filter: grayscale(1); opacity: .62; }
+.impact {
+  position: absolute; top: 28%; left: 26%; transform: translateX(-50%);
+  background: #041020ee; border-block: var(--trim); padding: .4rem 1.1rem;
+  font: 600 1.6rem var(--font-display); text-align: center; color: #ffb593;
+  animation: rise .32s ease-out;
+}
+.impact[data-target=ENEMY] { left: 74%; }
+.impact[data-hit=false] { color: var(--teal); }
+.impact span { display: block; font: 500 1.13rem var(--font-body); color: var(--color-ivory); }
+@keyframes rise { from { top: 34%; opacity: .6; } }
+.console-zone {
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  gap: 2.5rem;
+  border-top: var(--trim);
+  background: linear-gradient(120deg,#0c202e,#07101e 55%);
+  box-shadow: 0 -10px 45px #03081699;
+  padding-block: 1.1rem 1.5rem;
+}
+.command { text-align: center; }
+.turn-status, .recovery { justify-content: center; flex-wrap: wrap; gap: .25rem 1rem; min-height: 2.9rem; color: var(--teal); }
+.turn-status p { font-size: 1.28rem; }
+.skip { color: var(--gold); text-decoration: underline; padding: 0 .7rem; }
+.attacks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .9rem; margin-block: .55rem .85rem; }
+.attacks button {
+  position: relative; padding: .95rem .25rem .75rem;
+  color: var(--color-ivory); font-size: clamp(1rem,1.38vw,1.32rem);
+  border: 1px solid #bda170; outline-offset: 3px;
+  background: radial-gradient(ellipse at top,#1b4958,#0b1a2b 85%);
+  box-shadow: inset 0 0 0 3px #0c1a29,inset 0 0 0 4px #cfa76447;
+  transition: filter var(--ease);
+}
+.attacks button[aria-disabled=true] { cursor: default; opacity: .7; }
+.attacks button[aria-disabled=false]:is(:hover,:focus-visible) { filter: brightness(1.26); border-color: var(--teal); }
+.attacks svg { width: 2.65rem; color: var(--gold); margin: auto auto .5rem; }
+.attacks span { display: block; color: var(--teal); font: 500 1.04rem var(--font-body); margin-top: .25rem; }
+.attacks kbd { position: absolute; left: .8rem; top: .65rem; font: 1rem var(--font-display); color: var(--gold); }
+.chronicle { border-left: var(--trim); padding-left: 2rem; display: grid; grid-template-rows: auto 1fr; }
+.chronicle h2 { padding-block: .5rem; }
+.chronicle ol { position: relative; overflow-y: auto; height: 11.8rem; scrollbar-color: #a1885c #0b1929; scrollbar-width: thin; }
+.chronicle li { font-size: 1.12rem; padding: .55rem .2rem; border-top: 1px solid #d9b67040; }
+.chronicle b { display: inline-block; min-width: 1.6rem; color: var(--teal); }
+.chronicle [data-actor=ENEMY] b { color: #ffb593; }
+.arena dialog { position: fixed; }
+.results { width: min(34rem,94vw); text-align: center; padding-top: 2rem; }
+.results .crest { width: 9rem; margin-bottom: .4rem; }
+.results h2 { font-size: 2.5rem; margin-bottom: .6rem; }
+.finalists { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-block: 1rem; padding-block: 1rem; border-block: var(--trim); }
+.finalists h3 { font-size: 1.1rem; margin-bottom: .3rem; }
+.finalists p { font-size: 1.1rem; }
+.results .play { margin-block: 1rem .75rem; min-height: 3.5rem; color: var(--color-ivory); }
+.results .small-button, .exit { display: block; margin: .5rem auto 0; }
+.arena[data-reduced=true] * { animation: none; transition: none; }
+@media (max-width: 1050px) {
+  .arena { grid-template-rows: auto auto minmax(16rem,1fr) auto; }
+  .duel-hud { grid-template-columns: minmax(0,1fr) 5rem minmax(0,1fr); }
+  .console-zone { grid-template-columns: 1fr; gap: .8rem; padding-block: .55rem 1rem; }
+  .chronicle { border: 0; padding: 0; }
+  .chronicle ol { height: 8rem; }
+  .equipment-line, .attributes-line { font-size: 1rem; }
+  .equipment-line { gap: .2rem .6rem; }
+}
+@media (max-width: 650px) {
+  .arena { --inset: 1rem; grid-template-rows: auto auto minmax(12rem,1fr) auto; }
+  .arena-bar { min-height: 3rem; font-size: 1rem; }
+  .arena-bar h1 { position: static; transform: none; font-size: .9rem; letter-spacing: .03em; }
+  .network { font-size: .93rem; max-width: 5rem; }
+  .network::before { display: none; }
+  .arena-bar div { gap: 0; }
+  .duel-hud { padding-top: .6rem; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem 1.25rem; }
+  .turn-count { grid-area: 2 / 1 / 3 / 3; padding: .13rem .55rem; }
+  .turn-count strong { display: inline; font-size: inherit; }
+  .vitals { display: block; }
+  .vitals h2 { font-size: 1.1rem; }
+  .vitals span, .turn-status p { font-size: 1.1rem; }
+  .life { margin: .2rem 0; height: .7rem; }
+  .equipment-line, .attributes-line { font-size: .93rem; line-height: 1.23; }
+  .attributes-line span:first-child { display: none; }
+  .attributes-line span:last-child { display: block; }
+  .equipment-line { margin-top: .2rem; gap: .1rem; }
+  .equipment-line span { width: 100%; gap: .2rem; }
+  .fighter:last-child .equipment-line span { justify-content: end; }
+  .equipment-line svg { width: 1rem; }
+  .impact { font-size: 1.1rem; padding: .3rem; width: 44%; }
+  .impact span { font-size: .93rem; }
+  .console-zone { gap: .25rem; padding-top: .2rem; }
+  .turn-status { min-height: 2.45rem; gap: .15rem; }
+  .attacks { gap: .45rem; margin: .2rem 0 .55rem; }
+  .attacks button { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; font-size: .9rem; padding: .55rem .28rem; }
+  .attacks button { overflow-wrap: anywhere; }
+  .attacks svg { width: 1.75rem; margin-bottom: .3rem; }
+  .attacks kbd { left: .5rem; top: .4rem; font-size: .82rem; }
+  .attacks span { font-size: .9rem; }
+  .command .note { font-size: .94rem; }
+  .chronicle h2 { font-size: 1rem; }
+  .chronicle li { font-size: 1rem; }
+  .chronicle ol { height: 7.5rem; }
+}

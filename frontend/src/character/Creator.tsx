@@ -1,3 +1,4 @@
+import { Entry, ReleaseCharacter } from "@/battle/Entry";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Catalog } from "@/lib/api/contracts";
 import { useCharacter } from "./CharacterSession";
@@ -63,19 +64,18 @@ export default function Creator({ data }: { data: Catalog }) {
           <div><dt>Palette</dt><dd>{palette}</dd></div>
         </dl>
         <Attributes species={species} sheet={sheet}/>
+        {confirmed && <ReleaseCharacter/>}
       </section>
       <section className="folio equipment">
         <h2>Equipment</h2>
         <div className="review-item"><Emblem id={weapon.id}/><span>{weapon.name}</span></div>
         <div className="review-item"><Emblem id={armour.id}/><span>{armour.name}</span></div>
-        <p>{confirmed ? "Your champion is ready. Arena entry is in development for F05. No duel has started."
+        <p>{confirmed ? "Your champion is ready. No duel has started. Enter the arena to meet your opponent."
           : "Confirm this champion to keep the displayed attributes for arena entry."}</p>
         <p className="hint">This character stays in this tab until you reload or the server session expires.</p>
       </section>
       <div className="commitment" key="review">
-        {confirmed ? <button className="small-button" type="button"
-          onClick={() => { if (window.confirm("Release this champion and create another?")) session.newIdentity(); }}>
-          Create another character</button> : <>
+        {confirmed ? <Entry data={data}/> : <>
           <button type="button" className="play" onClick={session.confirm}>Confirm character</button>
           <button className="revise" type="button" onClick={session.revise}>Change loadout</button>
         </>}

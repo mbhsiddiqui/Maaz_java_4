@@ -13,7 +13,7 @@ On Windows, run `mvnw.cmd spring-boot:run` from `backend`. Use the same origin t
 
 The Next.js [handler](../frontend/src/app/api/v1/%5B...path%5D/route.ts) accepts the seven method/path combinations below. It builds the upstream URL from a fixed loopback host, a validated server-only port and the allowed path. It forwards no browser cookies, arbitrary headers, query strings or redirects. Writes reject foreign origins and cap raw JSON at 4096 bytes. Java retains validation, session isolation, throttling and receipt ownership. The handler preserves Retry-After and reports 503 for transport failure, 504 for the five-second deadline and 502 for a non-JSON upstream response.
 
-The [typed client](../frontend/src/lib/api/client.ts) validates incoming JSON with [Zod schemas](../frontend/src/lib/api/contracts.ts) and applies a 6.5-second outer deadline. F03 added health and catalog. F04 adds character creation. The retry control repeats those reads on request. Writes never retry automatically.
+The [typed client](../frontend/src/lib/api/client.ts) validates incoming JSON with [Zod schemas](../frontend/src/lib/api/contracts.ts) and applies a 6.5-second outer deadline. F03 added health and catalog, F04 character creation and F05 battle creation, reads, actions and rematches. The client requires the documented success status and response shape. The retry control repeats those reads on request. Writes never retry automatically.
 
 ## Endpoints
 
@@ -37,7 +37,7 @@ The [creator](../frontend/src/character/Creator.tsx) posts only the normalized n
 
 The [session](../frontend/src/character/CharacterSession.tsx) lives in the root layout. Only `useCharacter().stage.step === "confirmed"` exposes `stage.entry`. Its [ArenaEntry](../frontend/src/character/creation.ts) is a read-only object containing only `characterId` from the issued sheet. The review uses the server values directly. No URL, browser storage or cookie carries the reference.
 
-F04 makes no request to create a battle. F05 can use the confirmed entry for an explicit arena start. Reject missing or expired entries and return to the creator. The local one-hour cutoff starts at submission and can expire slightly early. The server remains authoritative. No character lookup endpoint exists to detect early eviction or a JVM restart. On a future battle-start `SESSION_NOT_FOUND`, call the session’s `invalidate()` to clear references and keep selections available for generation.
+Confirmation makes no request to create a battle. F05 uses the confirmed entry for an explicit arena start. Reject missing or expired entries and return to the creator. The local one-hour cutoff starts at submission and can expire slightly early. The server remains authoritative. No character lookup endpoint exists to detect early eviction or a JVM restart. On a battle-start `SESSION_NOT_FOUND`, call the session’s `invalidate()` to clear references and keep selections available for generation.
 
 ### Catalog
 
@@ -128,3 +128,12 @@ Errors use `{code, message, battle?}`. Conflicts include the current battle snap
 | 500 | `INTERNAL_ERROR` for an unexpected failure |
 
 Defaults are 512 character sessions with a one-hour lifetime and 256 battle sessions with a two-hour lifetime. Lifetimes start at creation. GETs, actions and retries leave expiration unchanged. There is a shared limit of 240 POST requests per one-minute window. Restarting the process clears its sessions.
+
+## F05 client recovery
+
+[BattleSession](../frontend/src/battle/session.ts) stores one current duel in the root layout. The API remains unchanged.
+
+- Only explicit entry posts the confirmed characterId. A timeout, transport error or unverifiable response can leave an unclaimed battle. Starting a separate one requires explicit confirmation. A capacity or rate rejection leaves the issued character available. Expired character IDs return to the draft.
+- Only a legal attack on an unlocked player turn creates an action UUID. An uncertain action blocks new attacks. Retry uses the identical payload. On receipt replay, GET checks for a later update. If the read fails, retry only the read. The receipt is retained as the minimum accepted revision.
+- Revision, receipt and phase conflicts trigger GET. The returned latest exchange may leave a gap. The chronicle flags missing history and results omit incomplete totals. No polling or client replay of inferred attacks.
+- Rematch posts an empty object to the finished battle. Retry addresses the same predecessor, even if its successor has advanced. Successful entry and rematch replace local history. Missing battles require a new character. Local exit clears references without sending an abandonment request.

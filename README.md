@@ -2,7 +2,7 @@
 
 Warsim Evolved, Java Development Assignment 4 by Maaz Siddiqui.
 
-F04 includes the main menu and a working character creator. **New Game** opens the creator or resumes this tab’s draft, review or confirmed character. Duels await F05. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
+F05 is playable locally from **New Game** through a complete duel, results and rematches. The character models and arena are temporary. Final art approval is outstanding. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
 
 ## Run locally
 
@@ -40,9 +40,18 @@ Tab and Shift+Tab move focus. Enter activates a control, Escape closes a dialog 
 1. Enter a name of 1–24 Unicode code points. Choose Human, Orc or Elf and a palette. Arrow keys move between choices in a group.
 2. Select a weapon and wardgear. Compare the catalog ranges and equipment details. Rotate the preview with the two arrows or use **Reset view**. Without WebGL, the portrait, palette and equipment emblems still follow the selections.
 3. **Generate attributes** asks Java to issue a character. The server fixes the name and palette. Check the returned health, strength and dexterity. **Change loadout** lets you revise species or gear. Reopening a previously issued combination restores the same roll.
-4. **Confirm character** keeps the reference in this tab for future arena entry. No battle starts. **Create another character** releases the local selection after confirmation. Reloading clears it. The default server lifetime is one hour.
+4. **Confirm character** keeps the reference in this tab for **Enter Arena**. No battle starts. **Create another character** releases the local selection after confirmation. Reloading clears it. The default server lifetime is one hour.
 
 If creation fails, check the connection before trying again. Each successful creation uses a fresh ID. An interrupted request can still have reached the server.
+
+## Fight a duel
+
+1. Choose **Enter Arena** on the confirmed sheet. Java creates the opponent. Compare health, strength, dexterity, weapon and current wardgear protection. You strike first.
+2. Choose **Swift Strike**, **Crushing Blow** or **Signature Strike**. Tab to an attack and press Enter or Space, or press 1, 2 or 3 in the arena. Shortcuts stay off while using settings, navigation or the chronicle. A higher threshold makes hitting harder. All three strikes use the same weapon damage formula. Dexterity stays fixed. Windwoven can wear even on misses and protection can become negative.
+3. The opponent answers automatically if still standing. One turn counts one attack, including a miss. **Skip** finishes the presentation. Scroll the battle chronicle or focus it and use arrow keys. Reduced motion shows results immediately. The portrait fallback uses the same controls and events if WebGL fails.
+4. After victory or defeat, review the final figures. Escape closes the dialog to inspect the arena. **View results** reopens it. **Rematch** keeps the champion’s identity and loadout and rolls both fighters anew. **Create New Character** and **Return to Main Menu** clear the local selection.
+
+Browser Back can leave this tab’s duel available under **Resume duel**. Leaving an active duel through the menu asks for confirmation. Reload, closing the tab and server expiry can lose access. Local exit does not delete the server session. After an interrupted entry, starting a separate duel can leave the first one unclaimed. For an interrupted strike use **Retry same strike**. For a lost rematch use **Retry rematch**. Both preserve the original request. A server restart requires a new character.
 
 ## Verify
 

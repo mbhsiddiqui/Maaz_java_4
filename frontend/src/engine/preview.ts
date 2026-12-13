@@ -8,11 +8,12 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder";
 import { mountScene, type Display } from "./lifecycle";
-import { champion } from "./champion";
+import { loadCharacter } from "./character";
 import type { Outfit } from "@/character/creation";
 
 export function mountPreview(canvas: HTMLCanvasElement, initial: Outfit, display: Display) {
   let yaw = 0;
+  let outfit = initial;
   let dress: ((next: Outfit) => void) | undefined;
   const instance = mountScene(canvas, async (scene, signal) => {
     scene.clearColor = new Color4(0, 0, 0, 0);
@@ -46,8 +47,9 @@ export function mountPreview(canvas: HTMLCanvasElement, initial: Outfit, display
       ring.position.y = y;
       ring.material = diameter === 3.29 ? seal : brass;
     }
-    const figure = champion(scene);
-    figure.dress(initial);
+    const figure = await loadCharacter(scene, signal);
+    signal.throwIfAborted();
+    figure.dress(outfit);
     dress = next => {
       figure.dress(next);
       // A newly enabled material can compile after a static frame.
@@ -62,8 +64,8 @@ export function mountPreview(canvas: HTMLCanvasElement, initial: Outfit, display
       camera.orthoBottom = -halfHeight;
       camera.orthoRight = halfHeight * aspect;
       camera.orthoLeft = -halfHeight * aspect;
-      figure.root.rotation.y = yaw * Math.PI / 180;
-      figure.root.rotation.z = 0.006 * Math.sin(seconds * 1.6);
+      figure.pose({ x: 0, yaw: yaw * Math.PI / 180, lean: 0.006 * Math.sin(seconds * 1.6),
+        state: "idle", progress: 0 });
     };
   }, display);
 
@@ -73,8 +75,9 @@ export function mountPreview(canvas: HTMLCanvasElement, initial: Outfit, display
       display = next;
       instance.configure(next);
     },
-    update(outfit: Outfit) {
-      dress?.(outfit);
+    update(next: Outfit) {
+      outfit = next;
+      dress?.(next);
       instance.refresh();
     },
     rotate(angle: number) {

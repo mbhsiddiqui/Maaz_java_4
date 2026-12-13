@@ -107,7 +107,8 @@ function useSessionState() {
     reusable: draft && history.some(item => matches(item.sheet, draft)),
     revise: () => { if (stage.step === "review") setStage({ step: "edit" }); },
     newIdentity: () => {
-      if (stage.step !== "confirmed") return;
+      if (pending.current) return;
+      setError("");
       setHistory([]);
       setDraft(null);
       setStage({ step: "edit" });
