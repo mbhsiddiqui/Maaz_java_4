@@ -59,7 +59,7 @@ Prompt: `Execute F10 only. Perform full release verification, clean-checkout set
 **F10 PASS · v0.1.0 local.** See [verification results](PROGRESS.md) and [Wiki drafts](wiki/Home.md). Remote verification is recorded under F11.
 
 ## F11 — Owner-approved publication (P0 submission action, not automatic)
-**PARTIAL.** Public repository and first CI run verified. Wiki initialization and release pending. See [progress](PROGRESS.md).
+**PASS.** Public [repository](https://github.com/mbhsiddiqui/Maaz_java_4), [12-page Wiki](https://github.com/mbhsiddiqui/Maaz_java_4/wiki), [CI](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml) and [v0.1.0 release](https://github.com/mbhsiddiqui/Maaz_java_4/releases/tag/v0.1.0). See [progress](PROGRESS.md).
 
 Only after explicit owner approval, publish to a repository named `Maaz_java_4` (visibility confirmed; public enables a Wiki on GitHub Free). Ensure default branch contains original Java and modern frontend/backend; push final code, verify remote files, create actual Wiki Home and verify link. Confirm any CI result observed, not merely configured. Return repo and Wiki URLs. Owner sends repository link via Teams. Do not send messages or deploy to cloud unless separately authorized. **Acceptance:** remote repository accessible to instructor, wiki exists, owner has link; any failures reported.
 

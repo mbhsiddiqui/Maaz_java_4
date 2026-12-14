@@ -10,7 +10,7 @@ Build a champion, face a computer-controlled opponent in the Court of Tides and 
 
 [Player guide](docs/wiki/Home.md) · [Combat rules](docs/wiki/Combat-Mechanics.md) · [REST API](docs/API.md) · [Verification log](docs/PROGRESS.md)
 
-[GitHub repository](https://github.com/mbhsiddiqui/Maaz_java_4) · [Arena verification](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml)
+[GitHub repository](https://github.com/mbhsiddiqui/Maaz_java_4) · [GitHub Wiki](https://github.com/mbhsiddiqui/Maaz_java_4/wiki) · [Release v0.1.0](https://github.com/mbhsiddiqui/Maaz_java_4/releases/tag/v0.1.0) · [![Arena verification](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml)
 
 ## Run locally
 

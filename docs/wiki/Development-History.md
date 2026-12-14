@@ -9,7 +9,8 @@
 | F07 | Added skeletal choreography and elemental effects tied to combat events |
 | F08 | Added original music and synthesized effects |
 | F09 | Owner deferred optional polish and balance work until after submission |
-| F10 | Prepared v0.1.0 for local evaluation, including reproducible tests, CI configuration and these drafts |
+| F10 | Prepared v0.1.0 for local evaluation, including reproducible tests, CI configuration and documentation |
+| F11 | Published the [repository](https://github.com/mbhsiddiqui/Maaz_java_4) and 12-page Wiki, verified [GitHub Actions](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml) and prepared the [v0.1.0 release](https://github.com/mbhsiddiqui/Maaz_java_4/releases/tag/v0.1.0) |
 
 The owner approved F06 visuals, F07 animation and F08 audio. The repository’s `docs/PROGRESS.md` records checks and decisions at each stage.
 
