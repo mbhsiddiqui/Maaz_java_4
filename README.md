@@ -2,7 +2,7 @@
 
 Warsim Evolved, Java Development Assignment 4 by Maaz Siddiqui.
 
-F05 is playable locally from **New Game** through a complete duel, results and rematches. The character models and arena are temporary. Final art approval is outstanding. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
+F06 is playable locally from **New Game** through a complete duel, results and rematches. The creator and arena share rigged fantasy characters. Owner visual approval is pending. All [models, textures and portraits](docs/ASSETS.md) ship locally. No modelling tools or asset accounts are needed to play. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
 
 ## Run locally
 

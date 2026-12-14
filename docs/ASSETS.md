@@ -14,8 +14,8 @@ All runtime art, typography and test audio are local. The following original mat
 
 The following original materials were created for Echoes of Aether under the same project terms as the F03 artwork. No external character, equipment, texture or rig files were added.
 
-- [Champion](../frontend/src/engine/champion.ts) builds the three silhouettes, facial features, mantle, three fantasy weapon shapes and three wardgear sets from Babylon.js primitives. [Appearance](../frontend/src/character/appearance.ts) defines the Ash, Ember and Tide colors. Visual proportions have no gameplay effect.
-- [Preview](../frontend/src/engine/preview.ts) adds the original pedestal and reuses the F03 seal and valley. [Emblems](../frontend/src/character/Emblems.tsx) supplies hand-authored SVG portraits and equipment symbols for controls and fallback.
+- The retired F04 prototype built the three silhouettes, facial features, mantle, three fantasy weapon shapes and three wardgear sets from Babylon.js primitives. [Appearance](../frontend/src/character/appearance.ts) defines the Ash, Ember and Tide colors. Visual proportions have no gameplay effect.
+- [Preview](../frontend/src/engine/preview.ts) adds the original pedestal and reuses the F03 seal and valley. [Emblems](../frontend/src/character/Emblems.tsx) originally supplied hand-authored SVG portraits and equipment symbols for controls and fallback.
 
 ## External fonts
 
@@ -28,6 +28,29 @@ Babylon.js core and loaders are Apache-2.0 software. The scene requires no exter
 
 ## F05 arena assets
 
-The [arena](../frontend/src/engine/arena.ts) adds original procedural stone, ring inlays, markings, lighting and simple shadows. It reuses the valley, palettes, [temporary champions](../frontend/src/engine/champion.ts) and portrait emblems. The [attack symbols](../frontend/src/battle/Actions.tsx) are original inline SVG. No external assets, additional dependencies, animations or audio files were acquired.
+The F05 arena added original procedural stone, ring inlays, markings, lighting and simple shadows. It reused the valley, palettes, temporary champions and portrait emblems. The [attack symbols](../frontend/src/battle/Actions.tsx) are original inline SVG. No external assets, additional dependencies, animations or audio files were acquired.
 
-F04 remains functionally accepted. Final artistic approval of the characters is outstanding. F06 must replace or substantially overhaul them, verify license terms and public repository redistribution rights for all model, texture, equipment and animation files, and verify animation compatibility. Owner visual approval is required before F07.
+## F06 source review · December 13, 2026
+
+Downloaded only the free Standard editions offered by Quaternius via the official itch.io links. Both the pack pages and the included notices identify these as [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). This permits modification, educational and commercial use and distribution of reusable source assets in a public repository, with no attribution or share-alike condition. Credit retained voluntarily. No implied endorsement or trademark grant. These dedications concern the Quaternius material only.
+
+| Quaternius pack | Standard contents inspected | Included notice |
+|---|---|---|
+| [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) | Two Superhero bodies and eight hair/brow parts, including rigged glTF | [Base](licenses/universal-base-characters.txt) |
+| [Modular Character Outfits – Fantasy](https://quaternius.com/packs/modularcharacteroutfitsfantasy.html) | Ranger and Peasant, both cuts, parts and older exports. No plate set. | [Outfits](licenses/modular-character-outfits-fantasy.txt) |
+| [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) | Two GLBs, with and without root motion. Sword_Idle and Sword_Attack included. | [Motion](licenses/universal-animation-library.txt) |
+
+Excluded [Fantasy Races](https://quaternius.com/packs/charactersfantasyraces.html). [QAL v1.0 §3](https://quaternius.com/license) restricts standalone redistribution even after modification. Permission for a finished game was insufficient evidence for publishing reusable source models. The older RPG pack did not offer the same ready glTF modular workflow. No paid tier, QAL content or third-party scenery was used.
+
+### Runtime art
+
+| Local asset | Contents and changes | Bytes |
+|---|---|---:|
+| [champions.glb](../frontend/public/art/arena/champions.glb) | Superhero male face, eyes, brows, fitted hands, SimpleParted, Beard, Buzzed and Long hair. Male Ranger layers and bind pose. The initial Sword_Idle finger curl comes from UAL1_Standard. | 5,344,808 |
+| [court.glb](../frontend/public/art/arena/court.glb) | Original Court of Tides stonework, normal and colour maps, banners, ivy, braziers, ashlar, towers, bronze and runes. Reuses the F03 valley behind the 3D scene. | 3,898,220 |
+| [plinth.glb](../frontend/public/art/arena/plinth.glb) | Original portrait pedestal, 512 px stone maps, inlaid compass and seal. | 787,032 |
+| [Human](../frontend/public/art/arena/human.webp), [Orc](../frontend/public/art/arena/orc.webp), [Elf](../frontend/public/art/arena/elf.webp) | Transparent 320 px portraits from actual Edge renders of the CC0-derived champions. Species controls and static fallback pair these with independent palette and equipment emblems. | 68,480 total |
+
+The [offline workflow](../tools/art/README.md) records pack hashes, exact source paths, versions and reproduction steps. The pipeline keeps the Ranger rig, removes hidden geometry and fits the exposed anatomy. Original additions include the Orc jaw, swept crest and tusks, Elf ear deformation and circlet, layered plate, guards, tabard, cowl, weapons, motion keys and environment. Cloth islands, sash and gems carry colour changes. The glTF uses local JPEG maps up to 1024 px, indexed triangles, normalized vertex normals, generated tangents and metallic/roughness shading. The three weapons share a socket on the right hand. No alternate engine, external decoder, runtime fetch outside the app or new game dependency is required.
+
+The library stores 71,315 triangles across all options. Enabled equipment and body total 35,303–44,286 per actor. The court contributes 28,392 triangles and the plinth 5,258. Shadow and glow planes add 20 arena triangles or 6 preview triangles. The two arena GLBs total 9,243,028 bytes before HTTP compression. The F03 valley adds 229,418 bytes. The GLB totals exclude UI code, fonts, the valley and portraits.

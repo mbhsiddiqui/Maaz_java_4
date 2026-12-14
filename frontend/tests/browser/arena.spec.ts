@@ -203,6 +203,11 @@ test("live Edge duel, ordered presentation, repeated rematches, frame timing and
   await button(page, "Create New Character").click();
   await expect(page.getByRole("textbox")).toHaveValue("");
   await expect(stage).toHaveCount(0);
+  // A freshly downloaded preview can paint its first static frame during this check.
+  // Track all retired canvases throughout loading, then require the whole page to stay still.
+  const retired = await frames(page);
+  await expect(page.locator(".model canvas")).toHaveAttribute("data-state", "ready");
+  expect((await frames(page)).slice(0, retired.length)).toEqual(retired);
   await waitFrames(page);
   const after = await frames(page);
   await waitFrames(page);

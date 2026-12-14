@@ -8,7 +8,7 @@
 | F03 | Frontend foundation and Babylon.js | PASS |
 | F04 | Character creation and interactive preview | PASS |
 | F05 | Playable combat, basic arena and results | PASS |
-| F06 | Professional characters, equipment and detailed arena | NOT STARTED |
+| F06 | Professional characters, equipment and detailed arena | PARTIAL · Technical PASS, owner visual approval pending |
 | F07 | Animation | NOT STARTED |
 | F08 | Audio | NOT STARTED |
 | F09 | Iterations and polish | NOT STARTED |
@@ -238,4 +238,61 @@ node evidence/f05-inspect.mjs
 cd ..
 shasum -a 256 -c docs/legacy-java.sha256
 git diff --cached --check
+```
+
+### F06 — PARTIAL (December 13, 2026)
+
+**TECHNICAL PASS — OWNER VISUAL APPROVAL PENDING.** Began at clean main `25a91c9fdf9d9bc7dd176064d460c8469fff36d0`. The owner requested local rigged assets in place of the primitive prototype and authorized no other feature. No changes to Java, original sources, combat queue, API, gateway, dependency manifests or locks.
+
+- **Changed paths.** Updated README, docs/{ARCHITECTURE,ASSETS,PRD,PROGRESS,SESSION-3}.md, docs/licenses, tools/art, frontend/public/art/arena, frontend/src/engine/{assets,character,court,manifest,arena,preview,lifecycle}.ts, character/{Emblems,Preview,appearance}, app/{arena/arena,create/creator}.css, tests/{art,assets.test}.ts and tests/browser/{models,arena}.spec.ts. Retired engine/champion.ts.
+- **Decision.** The [CC0 source review and measurements](ASSETS.md#f06-source-review--december-13-2026) and [preparation steps](../tools/art/README.md) cover the free Quaternius exports and original armour, props, animation and masonry. No QAL materials, purchases or remote services. One [scene-local library](ARCHITECTURE.md#f06-rigged-presentation) serves both views. Eager loading avoids repeated gear downloads. The arena GLBs total 9.24 MB uncompressed, with 35,303–44,286 visible triangles per equipped actor.
+- **Regression.** All 231 tests passed without skips. Java 21.0.13.1 and Maven 3.9.12 passed 115 domain and 25 API cases. All 16 archived checksums matched. Node 24.24.0 and npm 11.21.3 passed clean installation, both audits (zero known vulnerabilities), lint, strict type checking, 39 unit tests, production build and 52 Edge tests. Existing ESLint 9 deprecation remains. Khronos gltf-validator 2.0.0-dev.3.10 reported zero errors and warnings across the three GLBs.
+- **Rendering checks.** Verified scene reachability, embedded maps, 65 joints, weights, right-hand attachment and matching clip channels. Edge submitted the expected triangles and produced distinct screenshots for 27 loadouts × 3 palettes. Observed two independently updated joint textures and different wrist motion in each species’ live strike. Tested rapid choices, cancellation, corrupted embedded texture, missing clip/model, context loss, static play, low quality, keyboard and axe checks. No unexpected console or hydration errors in the final walkthrough.
+- **Repairs.** Corrected GLB root membership, pelvis axes, normals and tangents, grip clearance, plate layering, collar fit, contact masks and impact label placement. The first full run failed one cleanup assertion because the new static preview painted between samples. The test now also checks retired canvases throughout loading and retains the full stable-frame assertion after preview readiness. The complete rerun passed.
+- **Live evidence.** Production Next and Spring listened on 127.0.0.1 only. A separate final live walkthrough completed a five-turn victory followed by four- and six-turn defeats on rematch. Inspected desktop 1440 × 900, tablet 768 × 1024 and mobile 390 × 844. Local ignored frontend/evidence/f06 contains lineup, comparison with F04, review (front, three-quarter, side, rear and alternates), confirmed, desktop, active, details, outcomes, tablet-duel, mobile-viewport, mobile-duel, creator-fallback and duel-fallback PNGs plus live.json. The Edge suite writes additional shots and performance JSON one directory up.
+- **Timing.** Headless Edge 159.0.4402.55, WebGL2 ANGLE Metal, Apple M3 Pro, High. The last 90 colour clears spanned 1,483.3 ms at 546 × 552 in the preview (60.00 FPS) and 1,481.8 ms at 1440 × 430 in combat (60.06 FPS). Comparable F05 samples were 59.97 and 60.00 FPS. One local walkthrough measured 313 ms and 716 ms respectively from first scene GLB request to observing ready. The arena reused the HTTP-cached character response. These are brief samples on one machine, including emulated viewports.
+- **Limits and next step.** Fixed expressions, stylized segmented armour, approximate contact shadows, static flames and one shared basic reach. Some angles foreshorten weapon heads or overlap decorative layers. No physical device or long-duration GPU memory certification. No known critical regression. Await owner visual approval before any F07 choreography or effects. F08 audio remains deferred.
+
+Acceptance commands on this Mac, from the repository root. The Maven and validator caches are local. The final two evidence scripts are local-only and the automated browser checks are committed. The separate validator command below uses a temporary installation.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
+cd backend
+./mvnw -v
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ../frontend
+npm ci --no-fund
+npm audit
+npm audit --omit=dev
+node --test tests/assets.test.ts
+npm run lint
+npm run typecheck
+npm test
+npm run build
+# Separate terminals with the same environment
+java -jar ../backend/target/aether-backend-0.1.0-SNAPSHOT.jar
+node node_modules/next/dist/bin/next start -H 127.0.0.1
+# With both listeners up
+lsof -nP -iTCP:3000 -iTCP:8080 -sTCP:LISTEN
+curl -fsS http://127.0.0.1:3000/api/v1/health
+npm run test:e2e -- --reporter=list
+node evidence/f06/inspect.mjs
+node evidence/f06/sheets.mjs
+# Stopped both listeners with Ctrl+C
+cd ..
+shasum -a 256 -c docs/legacy-java.sha256
+git diff --cached --check
+```
+
+```sh
+node - <<'JS'
+const v = require('/tmp/aether-f06/node_modules/gltf-validator')
+const fs = require('fs')
+for (const name of ['champions','court','plinth']) {
+  const bytes = fs.readFileSync('frontend/public/art/arena/' + name + '.glb')
+  v.validateBytes(bytes, {maxIssues: 0}).then(({issues}) => console.log(name, issues.numErrors, issues.numWarnings))
+}
+JS
 ```

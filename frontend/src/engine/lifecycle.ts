@@ -69,9 +69,13 @@ export function mountScene(canvas: HTMLCanvasElement, build: BuildScene, options
       observer = new ResizeObserver(sync);
       observer.observe(canvas);
       sync();
+      const timeout = window.setTimeout(fail, 15000);
+      signal.addEventListener("abort", () => clearTimeout(timeout), { once: true });
       const built = await build(scene, signal);
       if (signal.aborted) return;
       await scene.whenReadyAsync();
+      clearTimeout(timeout);
+      if (signal.aborted) return;
       animate = built;
       sync();
     } catch { if (!signal.aborted) fail(); }

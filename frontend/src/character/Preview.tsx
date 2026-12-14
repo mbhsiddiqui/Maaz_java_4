@@ -56,6 +56,6 @@ export default function Preview({ outfit, description }: { outfit: Outfit; descr
       <button type="button" aria-label="Rotate right" onClick={() => rotate(angle + 30)}>↷</button>
       <span className="sr-only" aria-live="polite">{angle} degrees</span>
     </div>
-    <p className="flat-caption">Static preview · {description}</p>
+    <p className="flat-caption"><span className="static-label">Static preview · </span>{description}</p>
   </section>;
 }

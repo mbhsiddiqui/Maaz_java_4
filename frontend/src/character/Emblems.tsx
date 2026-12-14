@@ -1,22 +1,9 @@
-import { faces, palettes } from "./appearance";
+import { palettes } from "./appearance";
 import type { Outfit } from "./creation";
 
 export function Portrait({ species }: Pick<Outfit, "species">) {
-  const { skin, hair } = faces[species];
-  const orc = species === "ORC";
-  const elf = species === "ELF";
-  return <svg viewBox="0 0 80 76" fill={skin} aria-hidden="true">
-    <path d="M7 74 13 60 31 51H49L67 60 73 74" fill="#324863"/>
-    <path d="m13 61 27 10 27-10M31 49l-3 9 12 9 12-9-3-9" stroke="#f9cd81" strokeWidth="2" fill="#604738"/>
-    <path fill={hair} d={elf ? "M18 62 20 22Q40-8 60 22L65 63 47 55H33Z" : "M18 36 18 18 30 5 50 6 62 22 61 40Z"}/>
-    {orc && <path fill="#b35f40" d="m27 18 6-16 7 5 7-5 6 16Z"/>}
-    <path d={elf ? "M25 31 2 18 24 47H56L78 18 56 31" : "M24 32 12 27 23 45H57L68 27 55 32"}/>
-    <path d={orc ? "M18 33 25 19H55L62 33 61 53 49 61H31L19 53Z" : "M21 30 30 16H50L59 30 55 48 40 60 25 48Z"}/>
-    <path d="m40 31 5 13-5 2-5-2Z" fill="#392635" opacity=".4"/>
-    <path d="m25 32 10 3m10 0 10-3M29 37h6m10 0h6M34 50h12" stroke="#242032" strokeWidth="2.8"/>
-    {orc && <path fill="#fff6ce" d="m26 44 7 9h-6Zm28 0-7 9h6Z"/>}
-    {elf && <path d="m20 19 20 9 20-9m-24 7 4-6 4 6-4 5Z" stroke="#a65a1b" fill="#f7de9b" strokeWidth="2"/>}
-    {species === "HUMAN" && <path fill={hair} d="M18 36Q14 23 24 14L42 6 61 15 57 32 45 20 34 28 36 22Z"/>}
+  return <svg viewBox="0 0 80 80" aria-hidden="true">
+    <image href={`/art/arena/${species.toLowerCase()}.webp`} width="80" height="80" />
   </svg>;
 }
 

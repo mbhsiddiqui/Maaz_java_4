@@ -121,6 +121,8 @@
 .model .seal { inset: 45% auto auto 50%; transform: translate(-50%,-50%); width: 95%; max-height: 92%; opacity: .53; }
 .model canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .model canvas[data-state=ready] { opacity: 1; }
+.portrait-stage:has(canvas[data-state=loading]) .flat-caption::before { content: "Loading 3D view · "; }
+.portrait-stage:has(canvas[data-state=loading]) .static-label { display: none; }
 .portrait-stage:has(canvas[data-state=ready]) :is(.flat-caption,.illustration),
 .portrait-stage:not(:has(canvas[data-state=ready])) .orbit { display: none; }
 .orbit { display: flex; gap: 1rem; justify-content: center; align-items: center; }
