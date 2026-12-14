@@ -8,8 +8,8 @@
 | F03 | Frontend foundation and Babylon.js | PASS |
 | F04 | Character creation and interactive preview | PASS |
 | F05 | Playable combat, basic arena and results | PASS |
-| F06 | Professional characters, equipment and detailed arena | PARTIAL · Technical PASS, owner visual approval pending |
-| F07 | Animation | NOT STARTED |
+| F06 | Professional characters, equipment and detailed arena | PASS · Owner approved |
+| F07 | Skeletal combat animation and elemental effects | PARTIAL · Technical PASS, owner visual approval pending |
 | F08 | Audio | NOT STARTED |
 | F09 | Iterations and polish | NOT STARTED |
 | F10 | Release checks | NOT STARTED |
@@ -295,4 +295,63 @@ for (const name of ['champions','court','plinth']) {
   v.validateBytes(bytes, {maxIssues: 0}).then(({issues}) => console.log(name, issues.numErrors, issues.numWarnings))
 }
 JS
+```
+
+### F07 — PARTIAL (December 13, 2026)
+
+**TECHNICAL PASS — OWNER VISUAL APPROVAL PENDING.** The owner confirmed F06 technical and artistic approval at clean main `ed8b1ea69f1e592f34d871b7bcfcce1af874bd6f`. F07 only. CAD $0 spent.
+
+- **Changed paths.** README.md, docs/{ARCHITECTURE,ASSETS,PROGRESS,SESSION-3}.md, frontend/src/app/arena/arena.css, battle/{Arena.tsx,Stage.tsx,session.ts,presentation.ts}, engine/{arena,character,preview,choreography,rig,effectMesh,effects}.ts under frontend/src, and frontend/tests/{battle.test.ts,browser/arena.spec.ts}.
+- **Decision.** Extended the [existing event queue](ARCHITECTURE.md#f07-combat-presentation) with a shared monotonic clock. Before-values remain on screen until contact. Event IDs and head identity guard against replay. The authoritative snapshot, terminal results and bounded completion remain independent of WebGL. Misses retain reported wear without successful impact effects. The optional cue listener has no audio implementation.
+- **Motion.** Reused the [approved rig and sockets](ASSETS.md#f07-motion-and-effects) for both sides. Joint rotations, knee bends, weight shift, recoil, Yield and the winning guard layer onto existing clips. One bounded batch draws the trails and hit effects. Camera offsets settle to the original orthographic view. Framing and reach were tuned after inspecting the raised sword and cleaver. A two-link leg solve corrected boots sinking during the deepest follow-through. Narrow-screen feedback now stays at the top edge.
+
+| Weapon | Swift Strike | Crushing Blow | Signature Strike |
+|---|---|---|---|
+| Aetherblade | Diagonal cut, 610 ms | Overhead slash, 890 ms | Coiled flourish and twin teal arcs, 1130 ms |
+| Stormlance | Short thrust, 580 ms | Downward power thrust, 840 ms | Rising charged lunge and branching arcs, 1060 ms |
+| Earthcleaver | Compact sweep, 650 ms | Downward cleave, 990 ms | High lift, deep finish, dust and shock ring, 1290 ms |
+
+**Checks.** All 241 passed with no skips. The 231 F06 cases remain intact. Java 21.0.13.1 and Maven 3.9.12 passed 115 domain and 25 API tests. Node 24.24.0 and npm 11.21.3 passed 44 unit tests (5 new), ESLint, strict type checking and the Next.js production build. Playwright passed 57 Edge cases (5 new), including time-stepped HUD and chronicle checks, rapid input, renderer failure at knockout, reduced-motion interruption, release of both dynamic buffers on rematch, keyboard, axe and portrait fallback. No separate formatter script is configured. All 16 original source checksums matched. Backend, assets, manifests and lockfile match the baseline. The sandboxed build stalled and was stopped. The approved build with worker access succeeded.
+
+**Local review.** Open ignored `frontend/evidence/f07/review.html` or `F07.mp4` in the same directory. The 22.64 s reel joins three real Edge recordings in weapon order from the table. Controlled F02 responses after Java character creation provide repeatable outcomes for all nine moves, AI replies, misses and both endings. Stepped-clock PNGs cover wind-up, execution, contact, follow-through, return and compact layouts. Separate live Spring and production Next checks used ordinary server rolls. The first three matches ended in defeat, victory and defeat after 4, 33 and 4 turns. Observed 6 hits and 35 misses, repeated rematches, distinct equipment, both sides acting, desktop 1440 × 900, emulated tablet 768 × 1024 and phone 390 × 844. The non-WebGL screenshot is `frontend/evidence/arena-fallback.png`.
+
+**Measurement.** Headless Edge 159.0.4402.55, WebGL2 ANGLE Metal, Apple M3 Pro, 18 GB, High, 1440 × 430 canvas. The live probe timed color-buffer clears while the queue head was mounted, excluding intervals between exchanges and capture runs. Across 21 exchanges, 2,400 clears spanned 39,643.8 ms within those windows, averaging 60.01 FPS with a 17.5 ms p95 interval and a 25.6 ms maximum. Each of the first three arena scenes held 474 WebGL buffers and 17 textures at both start and finish. All five retired scenes returned to zero tracked buffers and textures. Reduced motion made no effect uploads. See `frontend/evidence/f07/live.json`. These short samples measure submitted frames and resource counts on one machine. They cannot establish physical device performance or long-term GPU memory use.
+
+**Observations and gate.** The live walkthrough logged no browser warnings or errors. One separate compact capture during the full suite logged 12 Edge `GL_INVALID_VALUE: glGetProgramiv: Program object expected` warnings before the first phone checkpoint. Both views rendered. Three repeated compact runs, three traced entries and eight rapid handoffs did not reproduce it. Cause unresolved. Playwright also printed a Node color-environment warning. Shadows and contact positions remain approximations, with possible foreshortening during cross-body motion. No known gameplay blocker. Await owner visual review and explicit F08 authorization. F08, F09, F10 and F11 retain independent approval gates. No publication or Wiki changes.
+
+Acceptance commands from the repository root. Launch each listener in a separate terminal with the same environment. The evidence scripts are local only.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+git diff --exit-code ed8b1ea69f1e592f34d871b7bcfcce1af874bd6f -- legacy-java docs/legacy-java.sha256 backend frontend/public frontend/package.json frontend/package-lock.json
+shasum -a 256 -c docs/legacy-java.sha256
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
+cd backend
+./mvnw -v
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ../frontend
+node --test tests/battle.test.ts
+npm run lint
+npm run typecheck
+npm test
+npm run build
+java -jar ../backend/target/aether-backend-0.1.0-SNAPSHOT.jar
+node node_modules/next/dist/bin/next start -H 127.0.0.1
+npm run test:e2e -- arena.spec.ts models.spec.ts --reporter=list
+npm run test:e2e -- arena.spec.ts -g 'times all three|upload failure' --reporter=list
+npm run test:e2e -- arena.spec.ts -g 'low quality reuses' --reporter=list
+npm run test:e2e -- --reporter=list
+node evidence/f07/live.mjs
+node evidence/f07/check.mjs video
+node evidence/f07/compact.mjs
+node evidence/f07/trace.mjs
+node evidence/f07/interrupt.mjs
+# Stepped captures used npm run dev in place of the production listener
+node evidence/f07/check.mjs
+# Stop listeners with Ctrl+C
+cd ..
+git diff --check
+git diff --cached --check
 ```

@@ -3,6 +3,8 @@ import test from "node:test";
 import { createClient } from "../src/lib/api/client.ts";
 import type { BattleUpdate, Catalog } from "../src/lib/api/contracts.ts";
 import { BattleSession } from "../src/battle/session.ts";
+import { begin, present, timings, visibleExchange, type Cue, type Weapon } from "../src/battle/presentation.ts";
+import { framing, sample, strokes } from "../src/engine/choreography.ts";
 import { describe, tally, verifyChange, verifyEntry, type Strike } from "../src/battle/exchange.ts";
 
 const range = { min: 1, max: 200 };
@@ -244,4 +246,115 @@ test("rematch recovery addresses the same finished battle, including an advanced
   assert.equal(attempts, 2);
   assert.equal(session.snapshot().duel?.battle.id, successor);
   assert.equal(session.snapshot().duel?.log.length, 2);
+});
+
+test("all nine strokes have distinct skeletal paths, reach contact and restore the camera", () => {
+  const paths = new Set<string>();
+  for (const weapon of Object.keys(strokes) as Weapon[]) {
+    const equipped = { ...player, loadout: { ...player.loadout, weapon } };
+    for (const { id: attack } of data.attacks) {
+      const beat = begin({ ...start.battle, enemy: equipped }, { ...retaliation, attack }, 0);
+      assert.equal(beat.weapon, weapon);
+      assert.ok(beat.swing < beat.contact && beat.contact < beat.duration);
+      const wind = sample(beat, beat.swing);
+      assert.equal(wind.wind, 1);
+      assert.equal(wind.recoil, 0);
+      assert.equal(!!wind.stroke.coil, attack === "SIGNATURE_STRIKE");
+      paths.add(JSON.stringify([wind.stroke.wind, wind.stroke.contact, wind.stroke.follow]));
+      assert.equal(sample(beat, beat.contact).advance, 1);
+      assert.ok(sample(beat, beat.contact + 85).recoil > 0.9);
+      const restored = framing(sample(beat, beat.duration));
+      assert.equal(Math.hypot(restored.x, restored.y), 0);
+      assert.equal(restored.zoom, 1);
+      assert.ok(framing(sample(beat, beat.contact)).x < 0);
+      assert.ok(framing(sample(beat, beat.contact)).zoom <= 1.05);
+    }
+  }
+  assert.equal(paths.size, 9);
+});
+
+test("HUD holds both before-values, then reveals signed wear and retaliation in server order", async () => {
+  const session = setup(async () => Response.json(exchange));
+  await enter(session);
+  await session.strike("SWIFT_STRIKE");
+  const state = () => session.snapshot().duel!;
+  const visible = () => visibleExchange(state().log, state().queue, state().contacted);
+  const first = state().beat!;
+  assert.equal(first.weapon, "AETHERBLADE");
+  assert.equal(first.event.actor, "PLAYER");
+  assert.deepEqual(visible(), { player: retaliation, enemy: miss, shown: [] });
+  assert.equal(state().battle.player.health, 40);
+  session.reveal(first.event);
+  assert.equal(state().beat, first);
+  assert.deepEqual(visible(), { player: retaliation, enemy: undefined, shown: [miss] });
+  session.advance(first.event);
+  const second = state().beat!;
+  assert.equal(second.event.actor, "ENEMY");
+  session.reveal(first.event);
+  assert.equal(visible().player?.healthBefore, 100);
+  assert.equal(session.strike("SIGNATURE_STRIKE"), undefined);
+  session.reveal(second.event);
+  assert.deepEqual(visible().shown, exchange.events);
+  assert.equal(visible().player, undefined);
+  session.advance(second.event);
+  assert.equal(state().beat, undefined);
+  const signed = { ...miss, protectionBefore: -1, protectionAfter: -2 };
+  assert.equal(visibleExchange([signed], [signed]).enemy?.protectionBefore, -1);
+  assert.equal(visibleExchange([signed], [signed], true).shown[0].protectionAfter, -2);
+});
+
+test("miss emits no hit or terminal cues and resubscribing cannot replay contact", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  const beat = begin(start.battle, miss);
+  const cues: Cue[] = [];
+  let reveals = 0, completions = 0;
+  const play = () => present(beat, () => reveals++, () => completions++, false, cue => cues.push(cue));
+  const cancel = play();
+  now = beat.contact + 5;
+  t.mock.timers.tick(now);
+  assert.deepEqual(cues, ["prepare", "swing", "miss"]);
+  cancel();
+  play();
+  t.mock.timers.tick(beat.duration - now);
+  assert.equal(reveals, 1);
+  assert.equal(completions, 1);
+  assert.deepEqual(cues, ["prepare", "swing", "miss"]);
+  const motion = sample(beat, now + 80);
+  assert.equal(motion.recoil, 0);
+  assert.equal(motion.fall, 0);
+});
+
+test("a throwing cue listener cannot delay a terminal signature, even with no animation frames", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  t.mock.method(performance, "now", () => 0);
+  const beat = begin(win.battle, { ...win.events[0], attack: "SIGNATURE_STRIKE" });
+  const cues: string[] = [];
+  present(beat, () => cues.push("reveal"), skip => cues.push(skip ? "skip" : "done"), false, cue => {
+    cues.push(cue);
+    throw new Error("Unavailable feedback");
+  });
+  t.mock.timers.tick(beat.contact - 1);
+  assert.deepEqual(cues, ["prepare", "signature", "swing"]);
+  t.mock.timers.tick(1);
+  assert.deepEqual(cues.slice(-2), ["impact", "reveal"]);
+  t.mock.timers.tick(beat.duration - beat.contact);
+  assert.deepEqual(cues.slice(-3), ["defeat", "victory", "done"]);
+  assert.equal(sample(beat, beat.duration).fall, 1);
+  assert.deepEqual(framing(sample(beat, beat.duration)), framing());
+});
+
+test("cancellation silences future callbacks and reduced motion drains immediately", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const beat = begin(start.battle, retaliation);
+  const calls: (string | boolean)[] = [];
+  const play = (reduced: boolean) => present(beat, () => calls.push("contact"),
+    skip => calls.push(skip), reduced, cue => calls.push(cue));
+  const cancel = play(false);
+  t.mock.timers.tick(12);
+  cancel();
+  play(true);
+  t.mock.timers.tick(timings.AETHERBLADE.SIGNATURE_STRIKE.duration * 2);
+  assert.deepEqual(calls, ["prepare", true]);
 });

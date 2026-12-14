@@ -4,6 +4,8 @@ import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { palettes } from "@/character/appearance";
+import { combatRig } from "./rig";
+import type { Motion } from "./choreography";
 import { readAsset } from "./assets";
 import { championAsset, equipped } from "./manifest";
 
@@ -12,12 +14,16 @@ type Pose = {
   x: number;
   yaw: number;
   lean: number;
-  state: "idle" | "attack" | "hit" | "evade" | "defeated";
+  attack?: Motion;
+  recoil?: number;
+  fall?: number;
+  victory?: number;
   progress: number;
 };
 type Model = {
   dress(outfit: Outfit): void;
   pose(frame: Pose): void;
+  anchors: ReturnType<typeof combatRig>["anchors"];
   dispose(): void;
 };
 type ModelProvider = (scene: Scene, signal: AbortSignal) => Promise<Model>;
@@ -39,7 +45,7 @@ export const loadCharacter: ModelProvider = async (scene, signal) => {
   pivot.rotation.y = Math.PI;
   for (const node of actor.rootNodes) node.parent = pivot;
   const socket = root.getDescendants().find(node => node.name === championAsset.socket);
-  if (actor.skeletons.length !== 1 || socket?.parent?.name !== "hand_r") throw Error("Invalid rig");
+  if (actor.skeletons.length !== 1 || !(socket instanceof TransformNode) || socket.parent?.name !== "hand_r") throw Error("Invalid rig");
   const dyes = new Map<string, PBRMaterial>();
   const parts = root.getChildMeshes().filter(mesh => mesh.getTotalVertices()).map(mesh => {
     const [group, material] = mesh.name.split(".");
@@ -67,7 +73,9 @@ export const loadCharacter: ModelProvider = async (scene, signal) => {
   const idle = clip(championAsset.clips.idle);
   const movement = clip(championAsset.clips.movement);
   const slump = clip(championAsset.clips.defeated);
+  const rig = combatRig(root, socket);
   const model: Model = {
+    anchors: rig.anchors,
     dress(outfit) {
       const { width, height, depth } = championAsset.species[outfit.species];
       pivot.scaling.set(width, height, depth).scaleInPlace(2.45);
@@ -79,12 +87,15 @@ export const loadCharacter: ModelProvider = async (scene, signal) => {
       }
       for (const { group, mesh } of parts) mesh.setEnabled(equipped(group, outfit));
     },
-    pose({ x, yaw, lean, state, progress }) {
+    pose({ x, yaw, lean, attack, progress, recoil = 0, fall = 0, victory = 0 }) {
       root.position.x = x;
       root.rotation.set(0, yaw, lean);
-      const motion = state === "attack" ? movement : state === "defeated" ? slump : idle;
-      const phase = state === "defeated" ? 1 : state === "idle" || state === "attack" ? progress : 0;
+      const motion = attack ? movement : fall ? slump : idle;
+      const phase = attack ? attack.advance * 0.5 : fall || progress;
       motion.goToFrame(motion.from + (motion.to - motion.from) * phase);
+      if (attack) rig.attack(attack);
+      else rig.react(recoil, fall);
+      if (victory) rig.salute(victory);
     },
     dispose() {
       if (root.isDisposed()) return;

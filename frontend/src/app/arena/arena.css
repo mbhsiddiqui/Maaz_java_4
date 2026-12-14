@@ -85,6 +85,7 @@
 .portraits .illustration > svg { position: absolute; bottom: 0; left: 0; width: 32%; padding: 4%; background: #0e2139; color: var(--gold); border-radius: 50%; border: var(--trim); }
 .portraits .illustration > svg:last-child { left: auto; right: 0; }
 .portraits[data-winner=PLAYER] .illustration:last-child, .portraits[data-winner=ENEMY] .illustration:first-child { filter: grayscale(1); opacity: .62; }
+.impact:empty { display: none; }
 .impact {
   position: absolute; top: 3%; left: 2%;
   background: #041020ee; border-block: var(--trim); padding: .4rem 1.1rem;
@@ -142,6 +143,8 @@
 @media (max-width: 1050px) {
   .arena { grid-template-rows: auto auto minmax(16rem,1fr) auto; }
   .duel-hud { grid-template-columns: minmax(0,1fr) 5rem minmax(0,1fr); }
+  .impact { top: 0; animation: none; font-size: 1.15rem; padding: .18rem .5rem; line-height: 1; }
+  .impact span { font-size: 1rem; }
   .console-zone { grid-template-columns: 1fr; gap: .8rem; padding-block: .55rem 1rem; }
   .chronicle { border: 0; padding: 0; }
   .chronicle ol { height: 8rem; }
@@ -169,7 +172,7 @@
   .equipment-line span { width: 100%; gap: .2rem; }
   .fighter:last-child .equipment-line span { justify-content: end; }
   .equipment-line svg { width: 1rem; }
-  .impact { top: 0; font-size: 1rem; padding: .12rem; width: 44%; line-height: 1; }
+  .impact { font-size: 1rem; padding: .12rem; width: 44%; }
   .impact span { font-size: .93rem; }
   .console-zone { gap: .25rem; padding-top: .2rem; }
   .turn-status { min-height: 2.45rem; gap: .15rem; }

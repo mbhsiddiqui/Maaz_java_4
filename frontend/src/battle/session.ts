@@ -2,6 +2,7 @@ import { ApiError, createClient } from "../lib/api/client.ts";
 import type { ActionRequest, BattleUpdate, Catalog } from "../lib/api/contracts.ts";
 import type { ArenaEntry, Issued } from "../character/creation.ts";
 import { verifyEntry, verifyChange, type Attack, type Battle, type Strike } from "./exchange.ts";
+import { begin, type Beat } from "./presentation.ts";
 
 type Command = { kind: "attack"; body: ActionRequest }
   | { kind: "refresh"; receipt?: BattleUpdate }
@@ -11,7 +12,13 @@ type Duel = {
   catalog: Catalog;
   log: Strike[];
   queue: Strike[];
+  beat?: Beat;
+  contacted?: boolean;
 };
+function presentation(battle: Battle, queue: Strike[]) {
+  return queue.length ? { queue, beat: begin(battle, queue[0]) } : { queue };
+}
+
 type State = {
   duel?: Duel;
   pending?: "entry" | Command["kind"];
@@ -123,7 +130,7 @@ export class BattleSession {
       const fresh = update.events.filter(e => e.sequence > (previous.at(-1)?.sequence ?? 0));
       const log = [...previous, ...fresh];
       this.publish({
-        duel: { catalog, battle: update.battle, log, queue: fresh },
+        duel: { catalog, battle: update.battle, log, ...presentation(update.battle, fresh) },
         notice: command.kind === "refresh" ? "Battle synchronized with the server." : undefined,
       });
     } catch (error) {
@@ -141,9 +148,17 @@ export class BattleSession {
     }
   }
 
+  reveal = (event: Strike) => {
+    const { duel } = this.state;
+    if (duel?.queue[0] !== event || duel.contacted) return;
+    this.publish({ ...this.state, duel: { ...duel, contacted: true } });
+  };
+
   advance = (event: Strike, skip = false) => {
     const { duel } = this.state;
     if (duel?.queue[0] !== event) return;
-    this.publish({ ...this.state, duel: { ...duel, queue: skip ? [] : duel.queue.slice(1) } });
+    const { battle, log, catalog } = duel;
+    this.publish({ ...this.state, duel: { battle, log, catalog,
+      ...presentation(battle, skip ? [] : duel.queue.slice(1)) } });
   };
 }

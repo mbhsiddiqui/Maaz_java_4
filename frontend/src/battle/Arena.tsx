@@ -11,7 +11,8 @@ import { Actions, Recovery } from "./Actions";
 import { useBattle } from "./BattleProvider";
 import { Chronicle, FighterHud } from "./Hud";
 import { Results, type Destination } from "./Results";
-import { Stage, beatMs } from "./Stage";
+import { present, visibleExchange } from "./presentation";
+import { Stage } from "./Stage";
 
 export default function Arena() {
   const { session, duel, error, expired, pending, notice } = useBattle();
@@ -20,22 +21,20 @@ export default function Arena() {
   const preferences = usePreferences();
   const settings = useRef<HTMLDialogElement>(null);
   const { prefs, reduced, ready } = preferences;
-  const event = duel?.queue[0];
+  const beat = duel?.beat;
+  const event = beat?.event;
 
   useEffect(() => {
-    if (!event) return;
-    const skip = () => session.advance(event, true);
-    if (reduced || document.hidden) {
-      skip();
-      return;
-    }
-    const timer = window.setTimeout(() => session.advance(event), beatMs);
+    if (!beat) return;
+    const skip = () => session.advance(beat.event, true);
+    const cancel = present(beat, () => session.reveal(beat.event),
+      drain => session.advance(beat.event, drain), reduced || document.hidden);
     document.addEventListener("visibilitychange", skip);
     return () => {
-      clearTimeout(timer);
+      cancel();
       document.removeEventListener("visibilitychange", skip);
     };
-  }, [session, event, reduced]);
+  }, [session, beat, reduced]);
 
   if (!duel) return <main className="sanctuary grid place-items-center">
     <div className="panel text-center">
@@ -47,9 +46,7 @@ export default function Arena() {
   </main>;
 
   const { battle, catalog, queue, log } = duel;
-  // Only the second strike can still be hidden in an F02 exchange.
-  const retaliation = queue[1];
-  const shown = retaliation ? log.slice(0, -1) : log;
+  const visible = visibleExchange(log, queue, duel.contacted);
   const finished = battle.winner && !event;
   const opponent = catalog.species.find(s => s.id === battle.enemy.loadout.species)!.name;
   const label = event ? (event.actor === "PLAYER" ? "Your strike" : "Enemy retaliation") +
@@ -78,11 +75,11 @@ export default function Arena() {
       <Settings {...preferences}/>
     </dialog>
     <div className="duel-hud">
-      <FighterHud fighter={battle.player} catalog={catalog} incoming={retaliation}/>
+      <FighterHud fighter={battle.player} catalog={catalog} incoming={visible.player}/>
       <div className="turn-count">Turns <strong>{event?.sequence ?? battle.turnsResolved}</strong></div>
-      <FighterHud fighter={battle.enemy} catalog={catalog} enemy/>
+      <FighterHud fighter={battle.enemy} catalog={catalog} incoming={visible.enemy} enemy/>
     </div>
-    {ready && <Stage key={battle.id} battle={battle} event={event} display={{ quality: prefs.quality, reduced }}/>}
+    {ready && <Stage key={battle.id} battle={battle} beat={beat} contacted={duel.contacted} display={{ quality: prefs.quality, reduced }}/>}
     <div className="console-zone">
       <section className="command">
         <div className="turn-status">
@@ -97,7 +94,7 @@ export default function Arena() {
         <Actions/>
         <p className="note" id="rules">Higher thresholds make hits harder. All strikes use the same weapon damage formula.</p>
       </section>
-      <Chronicle key={battle.id} events={shown} catalog={catalog}/>
+      <Chronicle key={battle.id} events={visible.shown} catalog={catalog}/>
     </div>
   </main>;
 }

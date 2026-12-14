@@ -2,7 +2,7 @@
 
 Warsim Evolved, Java Development Assignment 4 by Maaz Siddiqui.
 
-F06 is playable locally from **New Game** through a complete duel, results and rematches. The creator and arena share rigged fantasy characters. Owner visual approval is pending. All [models, textures and portraits](docs/ASSETS.md) ship locally. No modelling tools or asset accounts are needed to play. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
+F07 is playable locally from **New Game** through a complete duel, results and rematches. The creator and arena share the approved F06 characters. F07 adds nine weapon-specific animations and cosmetic elemental effects. Owner review of the motion and effects is pending. All [models, textures and portraits](docs/ASSETS.md) ship locally. No modelling tools or asset accounts are needed to play. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
 
 ## Run locally
 
@@ -48,7 +48,7 @@ If creation fails, check the connection before trying again. Each successful cre
 
 1. Choose **Enter Arena** on the confirmed sheet. Java creates the opponent. Compare health, strength, dexterity, weapon and current wardgear protection. You strike first.
 2. Choose **Swift Strike**, **Crushing Blow** or **Signature Strike**. Tab to an attack and press Enter or Space, or press 1, 2 or 3 in the arena. Shortcuts stay off while using settings, navigation or the chronicle. A higher threshold makes hitting harder. All three strikes use the same weapon damage formula. Dexterity stays fixed. Windwoven can wear even on misses and protection can become negative.
-3. The opponent answers automatically if still standing. One turn counts one attack, including a miss. **Skip** finishes the presentation. Scroll the battle chronicle or focus it and use arrow keys. Reduced motion shows results immediately. The portrait fallback uses the same controls and events if WebGL fails.
+3. The opponent answers automatically if still standing. One turn counts one attack, including a miss. The HUD and chronicle show the server result at contact. A trail alone can accompany a miss. **Skip** finishes the presentation. Scroll the battle chronicle or focus it and use arrow keys. Reduced motion shows results immediately. The portrait fallback uses the same controls and events if WebGL fails.
 4. After victory or defeat, review the final figures. Escape closes the dialog to inspect the arena. **View results** reopens it. **Rematch** keeps the champion’s identity and loadout and rolls both fighters anew. **Create New Character** and **Return to Main Menu** clear the local selection.
 
 Browser Back can leave this tab’s duel available under **Resume duel**. Leaving an active duel through the menu asks for confirmation. Reload, closing the tab and server expiry can lose access. Local exit does not delete the server session. After an interrupted entry, starting a separate duel can leave the first one unclaimed. For an interrupted strike use **Retry same strike**. For a lost rematch use **Retry rematch**. Both preserve the original request. A server restart requires a new character.

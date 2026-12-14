@@ -35,7 +35,7 @@ export function mountPreview(canvas: HTMLCanvasElement, initial: Outfit, display
       camera.orthoLeft = -halfHeight * aspect;
       shadow.rotation.y = yaw * Math.PI / 180;
       figure.pose({ x: 0, yaw: shadow.rotation.y, lean: 0,
-        state: "idle", progress: seconds % 3.6 / 3.6 });
+        progress: seconds % 3.6 / 3.6 });
     };
   }, display);
 

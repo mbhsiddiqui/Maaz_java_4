@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { writeFile } from "node:fs/promises";
 import { character, update, type BattleUpdate } from "../../src/lib/api/contracts";
+import { timings } from "../../src/battle/presentation";
 import { frames, observe, waitFrames } from "./rendering";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -445,3 +446,146 @@ for (const victory of [true, false]) {
     expect(requests.get(page)).toHaveLength(4);
   });
 }
+
+// Test-only F02 exchange after a genuine Java loadout. This never changes the API or its RNG.
+function scripted(battle: BattleUpdate["battle"], attack: BattleUpdate["events"][number]["attack"], lethal: boolean) {
+  const { enemy, player } = battle;
+  const strike: BattleUpdate["events"][number] = {
+    id: battle.id + ":" + (battle.turnsResolved + 1), sequence: battle.turnsResolved + 1,
+    actor: "PLAYER", target: "ENEMY", attack, hit: true, damage: lethal ? enemy.health : 10,
+    healthBefore: enemy.health, healthAfter: lethal ? 0 : enemy.health - 10,
+    protectionBefore: enemy.protection, protectionAfter: enemy.protection - 1,
+    phaseAfter: lethal ? "PLAYER_WON" : "ENEMY_TURN", nextTurn: lethal ? null : "ENEMY", winner: lethal ? "PLAYER" : null,
+  };
+  const reply: typeof strike = {
+    id: battle.id + ":" + (strike.sequence + 1), sequence: strike.sequence + 1,
+    actor: "ENEMY", target: "PLAYER", attack: "SWIFT_STRIKE", hit: false, damage: 0,
+    healthBefore: player.health, healthAfter: player.health,
+    protectionBefore: player.protection, protectionAfter: player.protection - 1,
+    phaseAfter: "PLAYER_TURN", nextTurn: "PLAYER", winner: null,
+  };
+  const events = lethal ? [strike] : [strike, reply];
+  return update.parse({ events, battle: {
+    ...battle, revision: battle.revision + 1, turnsResolved: battle.turnsResolved + events.length,
+    player: lethal ? player : { ...player, protection: reply.protectionAfter },
+    enemy: { ...enemy, health: strike.healthAfter, protection: strike.protectionAfter },
+    ...(lethal && { phase: "PLAYER_WON", winner: "PLAYER", turn: null, availableAttacks: [] }),
+  } });
+}
+
+for (const choices of [["Human", "Aetherblade"], ["Elf", "Stormlance"], ["Orc", "Earthcleaver"]]) {
+  test(choices[1] + " times all three contacts, retaliation and knockout against the live rig", async ({ page }) => {
+    await page.clock.install();
+    let battle = await start(page, choices);
+    await expect(page.locator(canvas)).toHaveAttribute("data-state", "ready");
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 500)));
+    await page.route(actions, async route => {
+      const response = scripted(battle, route.request().postDataJSON().attackId, battle.revision === 2);
+      battle = response.battle;
+      await route.fulfill({ json: response });
+    });
+    const impact = page.locator(".impact");
+    const log = page.getByRole("log");
+    for (const [index, attack] of battle.availableAttacks.entries()) {
+      const before = battle;
+      const time = timings[battle.player.loadout.weapon][attack];
+      await button(page, attacks[index]).evaluate(b => {
+        if (!(b instanceof HTMLButtonElement)) throw Error("Missing attack control");
+        b.click();
+        b.click();
+      });
+      await expect(impact).toHaveAttribute("data-target", "ENEMY");
+      await page.clock.runFor(time.contact - 20);
+      await expect(impact).toBeHidden();
+      await expect(log.locator("li[data-actor]")).toHaveCount(before.turnsResolved);
+      await verifyHud(page, before);
+      await page.clock.runFor(44);
+      await expect(impact).toHaveAttribute("data-hit", "true");
+      await expect(log.locator("li[data-actor]")).toHaveCount(before.turnsResolved + 1);
+      await verifyHud(page, { ...battle, player: before.player });
+      await expect(page.locator(canvas)).toHaveAttribute("data-state", "ready");
+      await expect(page.locator(results)).toHaveCount(0);
+      await page.clock.runFor(time.duration - time.contact + 1);
+      if (!battle.winner) {
+        const ai = timings[battle.enemy.loadout.weapon].SWIFT_STRIKE;
+        await expect(impact).toHaveAttribute("data-target", "PLAYER");
+        await expect(impact).toBeHidden();
+        await page.clock.runFor(ai.contact);
+        await expect(impact).toHaveAttribute("data-hit", "false");
+        await expect(impact).toContainText("Miss");
+        await verifyHud(page, battle);
+        await page.clock.runFor(ai.duration - ai.contact);
+      }
+      await expect(impact).toHaveCount(0);
+    }
+    await expect(page.locator("#result-title")).toHaveText("Victory");
+    await expect(page.locator(".chronicle li[data-actor]")).toHaveCount(5);
+    expect(requests.get(page)).toHaveLength(5);
+  });
+}
+
+test("a renderer upload failure before knockout contact cannot strand results or replay an attack", async ({ page }) => {
+  const initial = await start(page, ["Elf", "Stormlance"]);
+  await expect(page.locator(canvas)).toHaveAttribute("data-state", "ready");
+  await page.route(actions, route => route.fulfill({ json: scripted(initial, "SIGNATURE_STRIKE", true) }));
+  await page.locator(canvas).evaluate(c => {
+    const gl = (c as HTMLCanvasElement).getContext("webgl2")!;
+    // Throw only on the dynamic vertex data path. The arena is otherwise fully initialized.
+    const upload = gl.bufferSubData;
+    gl.bufferSubData = function (this: WebGL2RenderingContext, ...args: unknown[]) {
+      if (document.querySelector(".impact") && args[0] === gl.ARRAY_BUFFER) throw Error("Interrupted effects");
+      return Reflect.apply(upload, this, args);
+    };
+  });
+  await button(page, "Signature Strike").click();
+  await expect(page.locator(canvas)).toHaveAttribute("data-state", "fallback");
+  await expect(page.locator(".portraits")).toBeVisible();
+  await expect(page.locator("#result-title")).toHaveText("Victory");
+  await expect(page.locator(".chronicle li")).toHaveCount(1);
+  expect(requests.get(page)).toHaveLength(3);
+});
+
+test("low quality reuses effect buffers and releases them on interrupted playback and rematch", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aether.settings.v1", '{"quality":"Low"}'));
+  const initial = await start(page, ["Orc", "Earthcleaver"]);
+  const stage = page.locator(canvas);
+  await expect(stage).toHaveAttribute("data-state", "ready");
+  const counts = await stage.evaluateHandle(c => {
+    const gl = (c as HTMLCanvasElement).getContext("webgl2")!;
+    const live = new Set<WebGLBuffer>();
+    const upload = gl.bufferSubData, remove = gl.deleteBuffer;
+    const counters = { uploads: 0, buffers: 0 };
+    gl.bufferSubData = function (this: WebGL2RenderingContext, ...args: unknown[]) {
+      if (args[0] === gl.ARRAY_BUFFER) {
+        live.add(gl.getParameter(gl.ARRAY_BUFFER_BINDING));
+        counters.buffers = live.size;
+        counters.uploads++;
+      }
+      return Reflect.apply(upload, this, args);
+    };
+    gl.deleteBuffer = buffer => {
+      if (buffer) live.delete(buffer);
+      counters.buffers = live.size;
+      remove.call(gl, buffer);
+    };
+    return counters;
+  });
+  const final = scripted(initial, "SIGNATURE_STRIKE", true);
+  await page.route(actions, route => route.fulfill({ json: final }));
+  await page.route("**/battles/*/rematch", route => route.fulfill({
+    json: { battle: { ...initial, id: crypto.randomUUID() }, events: [] },
+  }));
+  await button(page, "Signature Strike").click();
+  await expect.poll(async () => (await counts.jsonValue()).uploads).toBeGreaterThan(8);
+  expect((await counts.jsonValue()).buffers).toBe(2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("#result-title")).toHaveText("Victory");
+  const stopped = await counts.jsonValue();
+  await waitFrames(page);
+  expect(await counts.jsonValue()).toEqual(stopped);
+  await rematch(page, final.battle);
+  await expect(stage).toHaveAttribute("data-state", "ready");
+  expect((await counts.jsonValue()).buffers).toBe(0);
+  await expect(page.locator(".impact")).toHaveCount(0);
+  await counts.dispose();
+});

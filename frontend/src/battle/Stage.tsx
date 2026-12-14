@@ -2,17 +2,18 @@ import { useEffect, useMemo, useRef } from "react";
 import type { Tableau, mountArena } from "@/engine/arena";
 import type { Display } from "@/engine/lifecycle";
 import { Illustration } from "@/character/Emblems";
-import { outfit, type Battle, type Strike } from "./exchange";
+import { outfit, type Battle } from "./exchange";
+import type { Beat } from "./presentation";
 
-export const beatMs = 900;
-
-export function Stage({ battle, event, display }: { battle: Battle; event?: Strike; display: Display }) {
+export function Stage({ battle, beat, contacted, display }: {
+  battle: Battle; beat?: Beat; contacted?: boolean; display: Display;
+}) {
+  const event = beat?.event;
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReturnType<typeof mountArena> | null>(null);
   const frame = useMemo<Tableau>(() => ({
-    player: outfit(battle.player), enemy: outfit(battle.enemy), winner: event ? null : battle.winner,
-    cue: event && { actor: event.actor, hit: event.hit, duration: beatMs },
-  }), [battle, event]);
+    player: outfit(battle.player), enemy: outfit(battle.enemy), winner: beat ? null : battle.winner, beat,
+  }), [battle, beat]);
   const latest = useRef({ frame, display });
   useEffect(() => {
     latest.current = { frame, display };
@@ -38,10 +39,12 @@ export function Stage({ battle, event, display }: { battle: Battle; event?: Stri
     <div className="portraits" data-winner={frame.winner}>
       <Illustration outfit={frame.player}/><Illustration outfit={frame.enemy}/>
     </div>
-    {event && <div key={event.id} className="impact" data-target={event.target} data-hit={event.hit}>
-      {event.hit ? "−" + event.damage + " HP" : "Miss"}
-      {event.protectionAfter !== event.protectionBefore &&
-        <span>Protection {event.protectionBefore} → {event.protectionAfter}</span>}
+    {event && <div key={event.id} className="impact" data-target={event.target} data-hit={contacted ? event.hit : undefined}>
+      {contacted && <>
+        {event.hit ? "−" + event.damage + " HP" : "Miss"}
+        {event.protectionAfter !== event.protectionBefore &&
+          <span>Protection {event.protectionBefore} → {event.protectionAfter}</span>}
+      </>}
     </div>}
   </div>;
 }
