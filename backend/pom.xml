@@ -13,7 +13,7 @@
 
     <groupId>ca.trios.aether</groupId>
     <artifactId>aether-backend</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>Echoes of Aether Backend</name>
 
     <properties>

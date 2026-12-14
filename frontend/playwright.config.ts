@@ -1,4 +1,8 @@
+import { mkdirSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
+
+// Timing reports may be written before the first screenshot on a clean checkout.
+mkdirSync("evidence", { recursive: true });
 
 export default defineConfig({
   testDir: "tests/browser",

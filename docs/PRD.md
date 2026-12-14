@@ -1,4 +1,6 @@
 # Echoes of Aether: The Arena
+> Historical planning draft. For v0.1.0 use the [release guide](../README.md) and [accepted scope](PROGRESS.md). F11 covers publication and the Wiki. F12 covers optional hosting.
+
 ## Assignment 4 / Warsim Evolved — Product requirements v0.1 (planning draft)
 
 Owner: Maaz Siddiqui. Repository: `Maaz_java_4` (first-name capitalization is a proposed interpretation of the assignment naming pattern). Deadline: Monday, December 14, 2026, before class begins. Goal: a complete, polished, browser-playable character creator and single-player arena duel that extends Assignment 3, demonstrates Java/Spring Boot and Next.js engineering, and becomes a reusable foundation for the future RPG.

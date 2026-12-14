@@ -10,13 +10,15 @@
 | F05 | Playable combat, basic arena and results | PASS |
 | F06 | Professional characters, equipment and detailed arena | PASS · Owner approved |
 | F07 | Skeletal combat animation and elemental effects | PASS · Owner approved |
-| F08 | Audio | PARTIAL · Technical PASS, owner listening approval pending |
-| F09 | Iterations and polish | NOT STARTED |
-| F10 | Release checks | NOT STARTED |
-| F11 | Approved publication | NOT STARTED |
+| F08 | Audio | PASS · Owner approved |
+| F09 | Iterations and polish | DEFERRED BY OWNER |
+| F10 | Release checks | PASS · v0.1.0 local |
+| F11 | Repository and Wiki publication | Awaiting authorization |
 | F12 | Optional deployment | DEFERRED |
 
 ## Checkpoint log
+
+Historical commands use normalized temporary paths and assume the corresponding caches or tools. For a clean installation use the [release README](../README.md).
 
 ### F00 — PASS (December 13, 2026)
 
@@ -57,7 +59,7 @@ Verification commands from the repository root on macOS, using the temporary Mav
 shasum -a 256 -c docs/legacy-java.sha256
 export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
 export PATH="$JAVA_HOME/bin:$PATH"
-export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 cd backend
 java -version
 javac -version
@@ -84,14 +86,14 @@ Verification commands from the repository root on macOS. The temporary Maven cac
 shasum -a 256 -c docs/legacy-java.sha256
 export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
 export PATH="$JAVA_HOME/bin:$PATH"
-export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 cd backend
 ./mvnw -v
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" -Dtest=ArenaApiTest test
 ./mvnw -U -B -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
 cd ..
-"$JAVA_HOME/bin/java" -jar backend/target/aether-backend-0.1.0-SNAPSHOT.jar > /tmp/aether-f02-http.log 2>&1 &
+"$JAVA_HOME/bin/java" -jar backend/target/aether-backend-0.1.0-SNAPSHOT.jar > "${TMPDIR:-/tmp}/aether-f02-http.log" 2>&1 &
 aether_backend_pid=$!
 # Wait for the health URL to return 200 before exercising the listener.
 curl -fsS --max-time 1 http://127.0.0.1:8080/api/v1/health
@@ -119,7 +121,7 @@ Commands from the repository root. The offline cache location is specific to thi
 shasum -a 256 -c docs/legacy-java.sha256
 export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
 export PATH="$JAVA_HOME/bin:$PATH"
-export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 cd backend
 ./mvnw -v
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
@@ -162,7 +164,7 @@ Verification commands from the repository root on this Mac. The Maven cache path
 shasum -a 256 -c docs/legacy-java.sha256
 export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
 export PATH="$JAVA_HOME/bin:$PATH"
-export MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 cd backend
 ./mvnw -v
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
@@ -206,7 +208,7 @@ Commands from the repository root. The Maven cache is machine-specific. The sand
 
 ```sh
 shasum -a 256 -c docs/legacy-java.sha256
-export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
 cd backend
 ./mvnw -v
@@ -257,7 +259,7 @@ Acceptance commands on this Mac, from the repository root. The Maven and validat
 
 ```sh
 shasum -a 256 -c docs/legacy-java.sha256
-export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
 cd backend
 ./mvnw -v
@@ -288,7 +290,7 @@ git diff --cached --check
 
 ```sh
 node - <<'JS'
-const v = require('/tmp/aether-f06/node_modules/gltf-validator')
+const v = require('gltf-validator')
 const fs = require('fs')
 for (const name of ['champions','court','plinth']) {
   const bytes = fs.readFileSync('frontend/public/art/arena/' + name + '.glb')
@@ -326,7 +328,7 @@ git status --short --branch
 git rev-parse HEAD
 git diff --exit-code ed8b1ea69f1e592f34d871b7bcfcce1af874bd6f -- legacy-java docs/legacy-java.sha256 backend frontend/public frontend/package.json frontend/package-lock.json
 shasum -a 256 -c docs/legacy-java.sha256
-export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
 cd backend
 ./mvnw -v
@@ -356,13 +358,13 @@ git diff --check
 git diff --cached --check
 ```
 
-### F08 — PARTIAL · Owner listening review pending (December 14, 2026)
+### F08 — PASS · Owner approved (December 14, 2026)
 
 F07 approved by owner at `3a8c2dcf2ae6ae09bda5786364528e4ffc7c4b78`. F08 changes cover `frontend/public/audio/`, `src/settings/`, `src/battle/{Arena,BattleProvider}.tsx`, `src/character/Choices.tsx`, `src/menu/Menu.tsx`, preferences, battle and Edge arena tests under `frontend/tests/`, this log and [asset credits](ASSETS.md).
 
 One gesture-activated Babylon.js Audio V2 player follows menu/creation, battle ID and results across routes. The existing persistent master, music, effects and mute controls update playback. Opening settings and testing the isolated bell do not start background music. Original local loops share a theme. F07 drives footsteps, three weapon timbres, attack pitch, elemental signatures and hit/miss. Only the player's outcome sounds on knockout. Skipping or reducing motion skips timed effects and retains the result. Hidden tabs suspend playback. Audio failure leaves Java play available and subsequent gestures can retry.
 
-**Evidence.** Local ignored `frontend/evidence/f08/F08.mp4` (23.04 s, 1280 × 800). Production Edge with sound enabled, live Spring rolls, Stormlance, all three attacks, hits and misses, nine-turn victory and rematch. Browser output captured at the Web Audio destination without a microphone. Playwright video and sound aligned to the first hit and knockout with a 1.46 s audio offset. The raw MediaRecorder stream reported an Opus packet warning during conversion. The finished H.264/AAC file decoded cleanly with mean −22.3 dB and peak −0.7 dB. Physical speakers and listening quality await owner review.
+**Evidence.** Local ignored `frontend/evidence/f08/F08.mp4` (23.04 s, 1280 × 800). Production Edge with sound enabled, live Spring rolls, Stormlance, all three attacks, hits and misses, nine-turn victory and rematch. Browser output captured at the Web Audio destination without a microphone. Playwright video and sound aligned to the first hit and knockout with a 1.46 s audio offset. The raw MediaRecorder stream reported an Opus packet warning during conversion. The finished H.264/AAC file decoded cleanly with mean −22.3 dB and peak −0.7 dB. The owner subsequently approved the music and sound effects.
 
 **Checks.** Java 140, Node 46, typecheck and production build passed. All 16 legacy hashes match. An initial axe failure found Babylon's injected unnamed unmute button. Disabled the default overlay in favor of existing labeled controls and rebuilt. In-place bare lint found five unused imports in ignored F07 recording helpers. Project lint passed excluding local evidence and unmodified `npm run lint` passed in a clean source copy. No changes to those helpers, lint rules, dependencies, Java or legacy sources.
 
@@ -371,7 +373,7 @@ Commands from repository root, with listeners in separate terminals under the sa
 ```sh
 shasum -a 256 -c docs/legacy-java.sha256
 git diff --exit-code 3a8c2dc -- backend legacy-java docs/legacy-java.sha256 frontend/package.json frontend/package-lock.json
-export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME="${TMPDIR:-/tmp}/aether-f01-maven"
 export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
 cd backend
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
@@ -397,4 +399,40 @@ git diff --check
 git diff --cached --check
 ```
 
-**Technical PASS.** All 58 Edge tests passed in the full rerun. Total 244 passed, including all 241 prior cases plus independent gain, cue mapping and blocked-context recovery with loop replacement. Await F08 approval. Next gate F09 defers nonessential refinements. F10 release verification, F11 repository and Wiki publication and F12 deployment remain separate and unauthorized.
+**Technical PASS.** All 58 Edge tests passed in the full rerun. Total 244 passed, including all 241 prior cases plus independent gain, cue mapping and blocked-context recovery with loop replacement.
+
+The owner accepted F08 at `4e6ca57852fbf94e704ae2678d63376bd99f1b22`.
+
+### F09 — DEFERRED BY OWNER (December 14, 2026)
+
+Administrative gate closed. No iterations implemented or claimed. The owner deferred optional balance and visual changes until after submission and authorized F10. Preserve the F07 WebGL warning observation, approximate shadows and contact, physical mobile and prolonged GPU checks, and five local recording-script lint warnings.
+
+### F10 — PASS · Echoes of Aether v0.1.0 · The Arena (December 14, 2026)
+
+**Local release ready.** The owner authorized F10 after closing F09. The accepted F08 checkpoint is the parent of the release commit. No combat, RNG, AI, tests, original sources, dependencies or approved artwork changed.
+
+- Release files include `backend/pom.xml` (remove SNAPSHOT), `frontend/src/menu/Menu.tsx` (credit Quaternius), `frontend/playwright.config.ts` (create ignored evidence directory), `.github/workflows/ci.yml`, README, PRD status note, FEATURES, PROGRESS, ARCHITECTURE, WIKI-HOME, [12 drafts](wiki/Home.md) and two WebP screenshots in `docs/screenshots/`. The screenshots are the final production Edge captures of arena-player and character-elf, encoded with `cwebp -q 87 -m 6`, 241,786 bytes total.
+- Two temporary local clones created with `git clone --no-local` started without dependencies, build output, local configuration or evidence. Applied release changes and compared the staged export against the tested backend, frontend and legacy files byte for byte. Temurin 21.0.13.1, wrapper Maven 3.9.12, Node 24.24.0 and npm 11.21.3 on macOS. Standard registry caches available. Sandbox cache and socket restrictions required rerunning with access for Maven, builds, listeners, Edge and registry checks. Windows wrapper present, Windows execution untested.
+- First Edge run passed 57/58. The first test wrote arena-performance.json before the screenshots created its directory. The config now creates it recursively. The same test and the complete suite passed from another checkout with no evidence folder. No assertion changed.
+- **244/244 passed** with no skips. Java domain 115 and API 25, Node 46 and Edge 58. Live production JAR and Next server bound only to 127.0.0.1 on 8080 and 3000. Proxied health returned UP. Edge 159 used WebGL2. Real sessions covered menu, all 81 preview combinations, character confirmation, combat, victory, defeat, recovery and rematches. Deterministic tests covered roll endpoints, attacks, misses, wear, ordered retaliation, knockout, fresh equipment, duplicate receipts and stale revisions. Controlled responses exercised animation and effect timing. Keyboard, accessibility scans, reduced motion, preferences, sound playback and recovery, fallback and desktop/tablet/phone viewports passed. Listening and artistic approval came from the owner.
+- Project lint, strict types and production build passed. Both npm audits reported zero vulnerabilities. In the original workspace bare lint separately reported five warnings and zero errors in ignored F07 compact, interrupt and trace scripts, exceeding the zero-warning threshold. No change to lint policy. No new release blocker. [Remaining limitations](wiki/Known-Limitations-and-Roadmap.md) include earlier WebGL program warnings, approximate contact, physical phones and prolonged GPU testing.
+- All 16 hashes matched. Reviewed tracked files, history paths, credential patterns, ignore coverage and local license notices. No embedded credentials, private environment files, generated directories or temporary captures found in Git. Quaternius CC0 and both SIL OFL notices retained. Local Markdown destinations checked. Workflow YAML parsed and corresponding checks run locally. GitHub Actions has not run.
+
+Commands from the repository root with Java 21 and Node 24 selected. Run the two servers in separate terminals and the Edge command in a third.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+(cd backend && ./mvnw -B clean verify)
+(cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build)
+(cd frontend && npm audit && npm audit --omit=dev)
+(cd backend && java -jar target/aether-backend-0.1.0.jar)
+(cd frontend && npm start)
+curl -fsS http://127.0.0.1:3000/api/v1/health
+lsof -nP -iTCP:3000 -iTCP:8080 -sTCP:LISTEN
+(cd frontend && npm run test:e2e -- --reporter=list)
+git diff --check
+git diff --cached --check
+git diff --cached --exit-code 4e6ca57 -- frontend/tests legacy-java docs/legacy-java.sha256 backend/src frontend/public
+```
+
+**Stop at F10.** F11 requires owner authorization and visibility confirmation for Maaz_java_4 on main, publication of the actual Wiki, remote content, access and CI checks, and verified links for the owner to submit via Teams. F12 remains optional after submission, subject to separate approval for Vercel, Java hosting, security and cost. No remote, push, Wiki publication or deployment in F10.

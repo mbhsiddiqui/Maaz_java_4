@@ -45,15 +45,18 @@ Create or bundle licensed audio assets, menu ambience, battle track/variation, f
 
 Prompt: `Execute F08 only. Add original or verified redistributable music and event-driven SFX to the existing game. Implement independent audio settings and verify playback lifecycle. Document attribution. Stop.`
 
-## F09 — Playtesting and iterative polish (P0)
-Play the real game on desktop and mobile; capture actual screenshots. Make targeted improvements based on observations: legibility, onboarding, contrast, tooltips, spacing, battle feedback, visual consistency and atmosphere. Record at least two meaningful iteration passes with before/after observations; do not fabricate user tests or add unrelated systems. **Acceptance:** all screens usable, no major layout/interaction issues, keyboard/reduced motion/mute function, screenshots genuine, feature history shows meaningful iterations and actual test outcomes. Preserve F01–F08 behavior.
+**F08 PASS.** Owner approved music and sound effects at `4e6ca57`.
 
-Prompt: `Execute F09 only. Playtest the actual working game, identify concrete problems, make at least two targeted improvement passes, and document their evidence. Check desktop/mobile and accessibility. Stop after regression checks.`
+## F09 — DEFERRED BY OWNER
+
+The owner closed this gate administratively on December 14, 2026 and authorized F10. The proposed two polish iterations were not implemented. Balance and visual refinements remain post-submission work. See [known limitations](wiki/Known-Limitations-and-Roadmap.md).
 
 ## F10 — Submission readiness and documentation (P0)
 Clean checkout/reproducibility check, Java unit/integration tests, frontend lint/typecheck/build, Playwright E2E with both services (use deterministic test setup, not public RNG controls). Verify original source checksums, no secrets/generated files, asset rights and repo organization. Write README, architecture, gameplay controls, setup, API references and wiki Home draft. Add GitHub Actions CI; verify locally and report remote CI as unrun until actually run. Create final local release commit if permitted. **Acceptance:** a clean clone or local temporary copy runs per README, test outcomes honest, wiki content ready, original Java source and site both present. Stop for owner final approval; no publish/push yet.
 
 Prompt: `Execute F10 only. Perform full release verification, clean-checkout setup, tests, documentation, GitHub Actions and wiki draft. Report failures honestly. Do not create a remote repository, push or deploy. Stop for my approval.`
+
+**F10 PASS · v0.1.0 local.** See [verification results](PROGRESS.md) and [Wiki drafts](wiki/Home.md). Remote CI has not run. Stop for explicit authorization.
 
 ## F11 — Owner-approved publication (P0 submission action, not automatic)
 Only after explicit owner approval, publish to a repository named `Maaz_java_4` (visibility confirmed; public enables a Wiki on GitHub Free). Ensure default branch contains original Java and modern frontend/backend; push final code, verify remote files, create actual Wiki Home and verify link. Confirm any CI result observed, not merely configured. Return repo and Wiki URLs. Owner sends repository link via Teams. Do not send messages or deploy to cloud unless separately authorized. **Acceptance:** remote repository accessible to instructor, wiki exists, owner has link; any failures reported.
@@ -61,7 +64,7 @@ Only after explicit owner approval, publish to a repository named `Maaz_java_4` 
 Prompt (use only after reviewing F10): `I approve publication of the verified final assignment. Execute F11, using the repository name Maaz_java_4 and the visibility I specify. Create the actual GitHub Wiki, verify the remote content and return the links. Do not deploy or message anyone.`
 
 ## F12 — Optional hosting and portfolio (P2, after required submission)
-Investigate affordable hosting for Java API and Next.js or one combined deployment. Compare limits and costs before any activation. GitHub Pages alone cannot run Java. No duplication of Java logic in TypeScript. Obtain owner approval for hosting, account changes, security model and cost. Verify public gameplay end to end before adding portfolio link. **Acceptance:** optional, no claims before actual deployment and verification.
+Evaluate Vercel for Next.js with compatible Java backend hosting after submission and separate authorization. Compare limits and costs before any activation. GitHub Pages alone cannot run Java. No duplication of Java logic in TypeScript. Obtain owner approval for hosting, account changes, security model and cost. Verify public gameplay end to end before adding portfolio link. **Acceptance:** optional, no claims before actual deployment and verification.
 
 ## Repair prompt
 `Repair only the failed acceptance checks for FXX. Read PROGRESS.md and inspect the specific failure. Do not begin the next feature, expand scope or suppress tests. Re-run the affected checks, record evidence and stop.`

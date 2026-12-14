@@ -56,7 +56,7 @@ export default function Menu() {
       {panel === "credits" && <>
         <p>Echoes of Aether · The Arena</p>
         <p className="my-4">Maaz Siddiqui<br/>Warsim Evolved · Assignment 4</p>
-        <p>Original valley artwork, Heartstone, champions, music and sound effects. Rendered with Babylon.js.</p>
+        <p>Original valley, Heartstone, music and effects. Champions adapted from Quaternius assets (CC0). Rendered with Babylon.js.</p>
         <p className="note mt-4">Cinzel and EB Garamond · SIL Open Font License</p>
       </>}
     </dialog>

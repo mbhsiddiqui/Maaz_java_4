@@ -1,76 +1,96 @@
-# Echoes of Aether · The Arena
+# Echoes of Aether v0.1.0 · The Arena
 
-Warsim Evolved, Java Development Assignment 4 by Maaz Siddiqui.
+**Warsim Evolved · Java Development Assignment 4**
 
-F07 is playable locally from **New Game** through a complete duel, results and rematches. The creator and arena share the approved F06 characters. F07 adds nine weapon-specific animations and cosmetic elemental effects. Owner review of the motion and effects is pending. All [models, textures and portraits](docs/ASSETS.md) ship locally. No modelling tools or asset accounts are needed to play. Java owns all rules, rolls and session state. The [Assignment 3 archive](legacy-java/) remains separate.
+By Maaz Siddiqui
+
+Build a champion, face a computer-controlled opponent in the Court of Tides and follow every strike in the battle chronicle. The Arena brings the Assignment 3 Java console duel to the browser with interactive 3D previews, nine weapon and attack animations, elemental effects and an original score.
+
+![A duel in the Court of Tides with both fighters, turn controls and battle chronicle](docs/screenshots/arena.webp)
+
+[Player guide](docs/wiki/Home.md) · [Combat rules](docs/wiki/Combat-Mechanics.md) · [REST API](docs/API.md) · [Verification log](docs/PROGRESS.md)
 
 ## Run locally
 
-Use JDK 21, Node.js 24 and npm 11. Tested with Temurin 21.0.13.1, Node 24.24.0 and npm 11.21.3. The wrapper provides Maven 3.9.12. Check that JAVA_HOME and PATH select the same JDK. The first installation requires network access to the package registries.
+Start from a checkout of `Maaz_java_4`. Install **JDK 21**, **Node.js 24.x** and **npm 11.x**. The verified versions are Temurin 21.0.13.1, Node 24.24.0 and npm 11.21.3. The first build needs internet access for dependencies. Both Maven wrappers and the npm lockfile are included. No database, account, paid service, API key or environment file is required.
 
-In one terminal from the repository root, build and start Spring Boot 3.5.16.
-
-```sh
-cd backend
-./mvnw -B clean verify
-java -jar target/aether-backend-0.1.0-SNAPSHOT.jar
-```
-
-On Windows PowerShell, use `.\mvnw.cmd -B clean verify` in place of the Unix wrapper command. On macOS with multiple JDKs, select Java 21 before building.
+Check `java -version`, `javac -version`, `node -v` and `npm -v`. Point `JAVA_HOME` and your path at the same JDK. On macOS with several JDKs, run these first in the backend terminal.
 
 ```sh
 export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)"
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
-In a second terminal from the root, start Next.js. With nvm, run `nvm use` after entering the frontend directory.
+### Terminal 1 · Java server
+
+From the repository root, build with the Maven 3.9.12 wrapper and keep the server running. In Windows PowerShell substitute `.\mvnw.cmd -B clean verify` for the second line.
+
+```sh
+cd backend
+./mvnw -B clean verify
+java -jar target/aether-backend-0.1.0.jar
+```
+
+Check [server health](http://127.0.0.1:8080/api/v1/health) for `{"status":"UP"}`.
+
+### Terminal 2 · Browser application
+
+From the root in a new terminal, run the following. With nvm, use `nvm use` after entering `frontend`.
 
 ```sh
 cd frontend
 npm ci
-npm run dev
+npm run build
+npm start
 ```
 
-Open [the menu](http://127.0.0.1:3000). Both listeners bind to loopback. If the catalog is unavailable, check [Spring health](http://127.0.0.1:8080/api/v1/health), restart the JAR and select **Retry**. For a custom port, use the JAR argument `--server.port=8081` and set `AETHER_API_PORT=8081` in `frontend/.env.local` before starting Next. See [.env.example](frontend/.env.example). No secrets are required.
+Open **[The Arena](http://127.0.0.1:3000)**. Keep both terminals open while playing. Stop each with Ctrl+C. For development, `npm run dev` starts Next.js on the same port.
 
-Tab and Shift+Tab move focus. Enter activates a control, Escape closes a dialog and arrow keys adjust sliders. **Settings** offers a one-second test bell, mute, master, music and effects levels, graphics quality and reduced motion. Music is deferred to F08. The menu works with a static illustration if WebGL2 fails. Reload or return to the menu to retry rendering.
+Both servers bind to loopback. If the catalog fails, check server health and select **Retry**. If port 8080 is occupied, append `--server.port=8081` to the Java command and put `AETHER_API_PORT=8081` in `frontend/.env.local` before starting Next.js. See the [optional configuration](frontend/.env.example). Browser checks use the default ports.
 
-## Create a champion
+## Play a match
 
-1. Enter a name of 1–24 Unicode code points. Choose Human, Orc or Elf and a palette. Arrow keys move between choices in a group.
-2. Select a weapon and wardgear. Compare the catalog ranges and equipment details. Rotate the preview with the two arrows or use **Reset view**. Without WebGL, the portrait, palette and equipment emblems still follow the selections.
-3. **Generate attributes** asks Java to issue a character. The server fixes the name and palette. Check the returned health, strength and dexterity. **Change loadout** lets you revise species or gear. Reopening a previously issued combination restores the same roll.
-4. **Confirm character** keeps the reference in this tab for **Enter Arena**. No battle starts. **Create another character** releases the local selection after confirmation. Reloading clears it. The default server lifetime is one hour.
+1. Choose **New Game**. Enter a name, choose Human, Orc or Elf and pick a palette. Rotate the preview as you compare Aetherblade, Stormlance and Earthcleaver with Windwoven, Runemail and Aetherplate.
+2. Select **Generate attributes**. Java rolls health, strength and dexterity. Review the sheet, **Confirm character**, then **Enter Arena**.
+3. You go first. Choose a strike and watch the opponent answer if still standing. Swift Strike has the best hit odds. All three attacks share the equipped weapon’s damage formula. Dexterity stays fixed. Windwoven can wear on a miss.
+4. Review victory or defeat. **Rematch** keeps your identity and loadout, rerolls both fighters and restores equipment. **Create New Character** starts over.
 
-If creation fails, check the connection before trying again. Each successful creation uses a fresh ID. An interrupted request can still have reached the server.
+![Character creation with an Elf preview and equipment choices](docs/screenshots/creator.webp)
 
-## Fight a duel
+| Control | Action |
+|---|---|
+| Tab / Shift+Tab, Enter or Space | Move focus and activate controls |
+| Arrow keys | Change grouped choices or adjust sliders |
+| 1 / 2 / 3 during your turn | Swift Strike / Crushing Blow / Signature Strike |
+| Skip | Finish presentation of a resolved exchange |
+| Escape | Close a dialog. Use View results to reopen the summary |
+| Settings | Mute, master, music and effects levels, test sound, graphics quality and reduced motion |
 
-1. Choose **Enter Arena** on the confirmed sheet. Java creates the opponent. Compare health, strength, dexterity, weapon and current wardgear protection. You strike first.
-2. Choose **Swift Strike**, **Crushing Blow** or **Signature Strike**. Tab to an attack and press Enter or Space, or press 1, 2 or 3 in the arena. Shortcuts stay off while using settings, navigation or the chronicle. A higher threshold makes hitting harder. All three strikes use the same weapon damage formula. Dexterity stays fixed. Windwoven can wear even on misses and protection can become negative.
-3. The opponent answers automatically if still standing. One turn counts one attack, including a miss. The HUD and chronicle show the server result at contact. A trail alone can accompany a miss. **Skip** finishes the presentation. Scroll the battle chronicle or focus it and use arrow keys. Reduced motion shows results immediately. The portrait fallback uses the same controls and events if WebGL fails.
-4. After victory or defeat, review the final figures. Escape closes the dialog to inspect the arena. **View results** reopens it. **Rematch** keeps the champion’s identity and loadout and rolls both fighters anew. **Create New Character** and **Return to Main Menu** clear the local selection.
+Audio starts after interaction. Preferences persist when browser storage is available. The HTML controls and portrait view keep combat playable without WebGL2. For an interrupted command, use **Retry same strike** or **Retry rematch**. Avoid reloading during play. Characters and battles are temporary.
 
-Browser Back can leave this tab’s duel available under **Resume duel**. Leaving an active duel through the menu asks for confirmation. Reload, closing the tab and server expiry can lose access. Local exit does not delete the server session. After an interrupted entry, starting a separate duel can leave the first one unclaimed. For an interrupted strike use **Retry same strike**. For a lost rematch use **Retry rematch**. Both preserve the original request. A server restart requires a new character.
+## How it works
 
-## Verify
+The [Next.js App Router client](frontend/src/) uses strict TypeScript, React, Tailwind CSS and Babylon.js for WebGL2, glTF and Audio V2. A same-origin route forwards allowed JSON requests to [Spring Boot 3.5.16](backend/src/main/java/ca/trios/aether/). Java validates each command, owns random rolls, wear, turns and outcomes, and returns ordered events with a versioned snapshot. The browser animates those events. See [architecture](docs/ARCHITECTURE.md) and [Java design](docs/wiki/Software-Architecture.md).
 
-With the backend running, stop the dev server and run these commands from `frontend/`.
+The [16 original Java sources](legacy-java/) are preserved separately. The [legacy audit](docs/LEGACY-AUDIT.md) explains inheritance, inclusive ranges, turn order and signed protection. The backend tests compare migrated behavior against that baseline.
+
+## Verify the release
+
+The backend build runs 115 domain and 25 API tests. From the repository root, check original bytes with `shasum -a 256 -c docs/legacy-java.sha256` or `sha256sum -c docs/legacy-java.sha256` on Linux.
+
+In `frontend` after `npm ci`, run these checks before starting Next.js.
 
 ```sh
 npm run lint
 npm run typecheck
 npm test
-npm audit
-npm audit --omit=dev
 npm run build
-npm start
 ```
 
-Run `npm run test:e2e -- --reporter=list` in another terminal from `frontend/` with Microsoft Edge installed. Playwright uses the [msedge channel](https://playwright.dev/docs/browsers). The real renderer checks require WebGL2. The suite saves local captures and timing in `frontend/evidence/` and failure details in `frontend/test-results/`. Both directories are ignored. From the root, run `shasum -a 256 -c docs/legacy-java.sha256` to check the 16 originals.
+With both production servers running, Microsoft Edge installed and WebGL2 available, run `npm run test:e2e -- --reporter=list` in a third terminal in `frontend`. The suite includes 46 Node tests and 58 browser tests across live sessions and controlled fixtures, for **244 tests** with Java. Playwright writes ignored captures under `evidence/` and failure details under `test-results/`. [CI](.github/workflows/ci.yml) checks hashes, Java, lint, types, unit tests and the build. Edge runs locally.
 
-## Implementation notes
+## Credits and limitations
 
-- [Architecture and Babylon.js decision](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Assets](docs/ASSETS.md) · [Checkpoints](docs/PROGRESS.md)
-- [Pinned packages](frontend/package.json) and [lockfile](frontend/package-lock.json). The current Next ESLint preset requires TypeScript below 6.1. The React plugin declares compatibility through ESLint 9. ESLint 9 is deprecated. Revisit the lint pin when the supported peer range advances.
-- Setup references include [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Tailwind with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs), [Babylon.js model loading](https://doc.babylonjs.com/features/introductionToFeatures/chap1/first_import/) and [Audio V2](https://doc.babylonjs.com/features/featuresDeepDive/audio/playingSoundsMusic/).
+Quaternius supplied CC0 base characters, fantasy outfits and animation material. Cinzel and EB Garamond use the SIL Open Font License 1.1. The arena, score and synthesized effects were created for this project. See [asset sources, modifications and license notices](docs/ASSETS.md).
+
+Local sessions expire and restarting Java clears them. Contact shadows and weapon placement are approximate. Physical phones and prolonged GPU memory use still need testing. See [known limitations](docs/wiki/Known-Limitations-and-Roadmap.md) for the earlier WebGL warnings and local recording helpers. Further balance and visual work is deferred until after submission. Repository and Wiki publication require approval. Hosting is optional.
