@@ -1,5 +1,6 @@
 "use client";
 
+import { useSoundscape } from "@/settings/soundscape";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { BattleSession } from "./session";
@@ -11,6 +12,7 @@ export function BattleProvider({ children }: { children: React.ReactNode }) {
   const { duel, expired } = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot);
   const path = usePathname();
   const event = duel?.queue[0];
+  useSoundscape(path === "/arena" ? duel?.battle.id : undefined, event ? null : duel?.battle.winner);
   useEffect(() => {
     if (event && path !== "/arena") session.advance(event, true);
   }, [session, event, path]);

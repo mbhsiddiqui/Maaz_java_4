@@ -35,7 +35,7 @@ function AudioTest({ gain }: { gain: number }) {
   }
 
   return <div className="flex flex-wrap items-center gap-3">
-    <button className="small-button" disabled={!gain || status === "Playing…"} onClick={test}>Test sound</button>
+    <button className="small-button" disabled={!gain || status === "Playing…"} onClick={test} data-quiet>Test sound</button>
     <span role="status">{gain ? status : "Sound off"}</span>
   </div>;
 }
@@ -59,7 +59,7 @@ export function Settings({ prefs, change, systemReduced, saved }: {
       <input type="checkbox" checked={prefs.muted} onChange={e => change({ muted: e.target.checked })} />
     </label>
     <AudioTest gain={effectGain(prefs)} />
-    <p className="note">Music volume is saved for the future soundtrack.</p>
+    <p className="note">Music starts with interaction. The test plays a short bell.</p>
     <label className="flex items-center justify-between">Graphics quality
       <select value={prefs.quality} onChange={e => change({ quality: e.target.value === "Low" ? "Low" : "High" })}>
         <option>High</option><option>Low</option>

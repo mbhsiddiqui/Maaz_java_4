@@ -1,3 +1,4 @@
+import { effectFor } from "../src/settings/effects.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createClient } from "../src/lib/api/client.ts";
@@ -357,4 +358,21 @@ test("cancellation silences future callbacks and reduced motion drains immediate
   play(true);
   t.mock.timers.tick(timings.AETHERBLADE.SIGNATURE_STRIKE.duration * 2);
   assert.deepEqual(calls, ["prepare", true]);
+});
+
+test("F07 contact, weapon and knockout cues map to one player outcome", () => {
+  const beat = begin(start.battle, miss);
+  assert.equal(effectFor("miss", beat), "miss");
+  assert.equal(effectFor("impact", begin(start.battle, retaliation)), "impact");
+  const elements = new Set<string | null>();
+  for (const weapon of Object.keys(timings) as Weapon[]) {
+    assert.equal(effectFor("swing", { ...beat, weapon }), weapon);
+    elements.add(effectFor("signature", { ...beat, weapon }));
+  }
+  assert.equal(elements.size, 3);
+  for (const winner of ["ENEMY", "PLAYER"] as const) {
+    const end = begin(start.battle, { ...win.events[0], winner });
+    assert.deepEqual([effectFor("defeat", end), effectFor("victory", end)].filter(Boolean),
+      [winner === "ENEMY" ? "defeat" : "victory"]);
+  }
 });

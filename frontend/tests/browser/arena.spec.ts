@@ -589,3 +589,40 @@ test("low quality reuses effect buffers and releases them on interrupted playbac
   await expect(page.locator(".impact")).toHaveCount(0);
   await counts.dispose();
 });
+
+test("audio retries after a blocked context and replaces the menu loop on entry", async ({ page }) => {
+  await page.addInitScript(() => {
+    const Original = AudioContext;
+    let blocked = true;
+    window.AudioContext = class extends Original {
+      constructor() {
+        if (blocked) {
+          blocked = false;
+          document.body.dataset.blocked = "yes";
+          throw new Error("Audio unavailable");
+        }
+        super();
+      }
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    const active = new Set<AudioBufferSourceNode>();
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (!this.loop) return;
+      active.add(this);
+      const report = () => { document.body.dataset.loops = String(active.size); };
+      report();
+      this.addEventListener("ended", () => { active.delete(this); report(); });
+      document.body.dataset.track = this.buffer!.duration > 30 ? "menu" : "battle";
+    };
+  });
+  await confirm(page, ["Orc"]);
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-blocked", "yes");
+  await expect(body).toHaveAttribute("data-track", "menu");
+  await button(page, "Enter Arena").click();
+  await expect(body).toHaveAttribute("data-track", "battle");
+  await button(page, "Swift Strike").click();
+  await expect(body).toHaveAttribute("data-loops", "1");
+  await expect(page.locator(".impact").first()).toBeVisible();
+});

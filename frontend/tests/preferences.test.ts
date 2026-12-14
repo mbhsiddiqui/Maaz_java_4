@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalize, effectGain, readPreferences, savePreferences } from "../src/settings/preferences.ts";
+import { normalize, musicGain, effectGain, readPreferences, savePreferences } from "../src/settings/preferences.ts";
 
 test("absent, malformed and null settings use safe defaults", () => {
   const defaults = normalize(null, false);
@@ -27,4 +27,14 @@ test("unavailable storage does not break reads or writes", () => {
   const prefs = readPreferences();
   assert.deepEqual(prefs, normalize(null, false));
   assert.equal(savePreferences(prefs), false);
+});
+
+test("music and effects scale independently under master and mute", () => {
+  const settings = normalize('{"master":50,"music":80,"effects":20}', false);
+  assert.equal(musicGain(settings), .4);
+  assert.equal(effectGain(settings), .1);
+  assert.equal(musicGain({ ...settings, effects: 0 }), .4);
+  assert.equal(effectGain({ ...settings, music: 0 }), .1);
+  assert.equal(musicGain({ ...settings, muted: true }), 0);
+  assert.equal(effectGain({ ...settings, muted: true }), 0);
 });

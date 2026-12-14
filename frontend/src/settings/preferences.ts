@@ -45,3 +45,7 @@ export function savePreferences(settings: Preferences) {
 export function effectGain(settings: Preferences) {
   return settings.muted ? 0 : settings.master * settings.effects / 10000;
 }
+
+export function musicGain(settings: Preferences) {
+  return settings.muted ? 0 : settings.master * settings.music / 10000;
+}

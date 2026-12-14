@@ -1,3 +1,4 @@
+import { playEffect } from "@/settings/soundscape";
 import type { Catalog } from "@/lib/api/contracts";
 import { palettes } from "./appearance";
 import { Emblem, Portrait } from "./Emblems";
@@ -52,7 +53,7 @@ export function Equipment({ data, draft, change }: Selection) {
       <div className="gear">
         {data.weapons.map(item => <label key={item.id}>
           <input type="radio" name="weapon" aria-label={item.name} aria-describedby={item.id} value={item.id} checked={draft.weapon === item.id}
-            onChange={() => change({ weapon: item.id })} />
+            onChange={() => { change({ weapon: item.id }); playEffect("equip"); }} />
           <Emblem id={item.id}/><span>{item.name}</span><small id={item.id}>{item.baseDamage} base damage</small>
         </label>)}
       </div>
@@ -64,7 +65,7 @@ export function Equipment({ data, draft, change }: Selection) {
       <div className="gear">
         {data.armour.map(item => <label key={item.id}>
           <input type="radio" name="armour" aria-label={item.name} aria-describedby={item.id} value={item.id} checked={draft.armour === item.id}
-            onChange={() => change({ armour: item.id })} />
+            onChange={() => { change({ armour: item.id }); playEffect("equip", -450); }} />
           <Emblem id={item.id}/><span>{item.name.replace(/ Armour$/, "")}</span>
           <small id={item.id}>{item.initialProtection} protection</small>
         </label>)}

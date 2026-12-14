@@ -60,3 +60,11 @@ The library stores 71,315 triangles across all options. Enabled equipment and bo
 No new third-party files, animation packs, dependencies or license changes. The approved F06 GLBs are byte-for-byte unchanged. All three species share one 65-joint Ranger hierarchy and the matching 16 channels of Watch, Press and Yield. No retargeting was required. Wardgear follows the skinned body and weapons remain children of `hand_r/Grip`. The model pivot faces −Z after conversion from authored +Z metres and uses the existing 2.45 scale and species proportions.
 
 The [nine motion paths](../frontend/src/engine/choreography.ts), [joint adjustments](../frontend/src/engine/rig.ts), trails, sparks, lightning, stone fragments and rings are original runtime code. Edge samples follow the existing [prop geometry](../tools/art/regalia.py), including the 7-degree Stormlance tilt. No texture, sound, hosted service or asset download is needed beyond F06.
+
+## F08 — Original score and sound effects
+
+Both stereo MP3 loops were composed and rendered locally for Echoes of Aether from synthesized waveforms and noise, then encoded with FFmpeg/libmp3lame at 44.1 kHz and 128 kbps. [Sanctuary](../frontend/public/audio/sanctuary.mp3) (34.56 s) uses plucked strings, bowed drones and a pipe melody in 6/8. [Arena](../frontend/public/audio/arena.mp3) (23.23 s) varies the theme with a lower register, faster pulse and frame drums.
+
+[Event sounds](../frontend/src/settings/effects.ts) are synthesized locally at 24 kHz, including footsteps, gear, entrance, weapon sweeps, elemental accents, impact, miss and result phrases. The original F03 test bell remains available. Babylon.js Audio V2 handles playback.
+
+These original materials may be included with the assignment and repository. No third-party samples, recordings, scores, soundfonts or additional attribution obligations. No separate public license is granted here.

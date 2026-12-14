@@ -1,5 +1,6 @@
 "use client";
 
+import { soundCue } from "@/settings/soundscape";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -28,7 +29,7 @@ export default function Arena() {
     if (!beat) return;
     const skip = () => session.advance(beat.event, true);
     const cancel = present(beat, () => session.reveal(beat.event),
-      drain => session.advance(beat.event, drain), reduced || document.hidden);
+      drain => session.advance(beat.event, drain), reduced || document.hidden, soundCue);
     document.addEventListener("visibilitychange", skip);
     return () => {
       cancel();

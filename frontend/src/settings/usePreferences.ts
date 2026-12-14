@@ -1,3 +1,4 @@
+import { applySettings } from "./soundscape";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { readPreferences, savePreferences, normalize, type Preferences } from "./preferences";
 
@@ -22,6 +23,7 @@ export function usePreferences() {
   function change(patch: Partial<Preferences>) {
     const next = { ...prefs, ...patch };
     setPreferences(next);
+    applySettings(next);
     setSaved(savePreferences(next));
   }
 

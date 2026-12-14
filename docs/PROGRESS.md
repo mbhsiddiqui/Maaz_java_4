@@ -9,8 +9,8 @@
 | F04 | Character creation and interactive preview | PASS |
 | F05 | Playable combat, basic arena and results | PASS |
 | F06 | Professional characters, equipment and detailed arena | PASS · Owner approved |
-| F07 | Skeletal combat animation and elemental effects | PARTIAL · Technical PASS, owner visual approval pending |
-| F08 | Audio | NOT STARTED |
+| F07 | Skeletal combat animation and elemental effects | PASS · Owner approved |
+| F08 | Audio | PARTIAL · Technical PASS, owner listening approval pending |
 | F09 | Iterations and polish | NOT STARTED |
 | F10 | Release checks | NOT STARTED |
 | F11 | Approved publication | NOT STARTED |
@@ -355,3 +355,46 @@ cd ..
 git diff --check
 git diff --cached --check
 ```
+
+### F08 — PARTIAL · Owner listening review pending (December 14, 2026)
+
+F07 approved by owner at `3a8c2dcf2ae6ae09bda5786364528e4ffc7c4b78`. F08 changes cover `frontend/public/audio/`, `src/settings/`, `src/battle/{Arena,BattleProvider}.tsx`, `src/character/Choices.tsx`, `src/menu/Menu.tsx`, preferences, battle and Edge arena tests under `frontend/tests/`, this log and [asset credits](ASSETS.md).
+
+One gesture-activated Babylon.js Audio V2 player follows menu/creation, battle ID and results across routes. The existing persistent master, music, effects and mute controls update playback. Opening settings and testing the isolated bell do not start background music. Original local loops share a theme. F07 drives footsteps, three weapon timbres, attack pitch, elemental signatures and hit/miss. Only the player's outcome sounds on knockout. Skipping or reducing motion skips timed effects and retains the result. Hidden tabs suspend playback. Audio failure leaves Java play available and subsequent gestures can retry.
+
+**Evidence.** Local ignored `frontend/evidence/f08/F08.mp4` (23.04 s, 1280 × 800). Production Edge with sound enabled, live Spring rolls, Stormlance, all three attacks, hits and misses, nine-turn victory and rematch. Browser output captured at the Web Audio destination without a microphone. Playwright video and sound aligned to the first hit and knockout with a 1.46 s audio offset. The raw MediaRecorder stream reported an Opus packet warning during conversion. The finished H.264/AAC file decoded cleanly with mean −22.3 dB and peak −0.7 dB. Physical speakers and listening quality await owner review.
+
+**Checks.** Java 140, Node 46, typecheck and production build passed. All 16 legacy hashes match. An initial axe failure found Babylon's injected unnamed unmute button. Disabled the default overlay in favor of existing labeled controls and rebuilt. In-place bare lint found five unused imports in ignored F07 recording helpers. Project lint passed excluding local evidence and unmodified `npm run lint` passed in a clean source copy. No changes to those helpers, lint rules, dependencies, Java or legacy sources.
+
+Commands from repository root, with listeners in separate terminals under the same environment.
+
+```sh
+shasum -a 256 -c docs/legacy-java.sha256
+git diff --exit-code 3a8c2dc -- backend legacy-java docs/legacy-java.sha256 frontend/package.json frontend/package-lock.json
+export JAVA_HOME="$(/usr/libexec/java_home -F -v 21)" MAVEN_USER_HOME=/tmp/aether-f01-maven.fy0HrfXS
+export PATH="$HOME/.nvm/versions/node/v24.24.0/bin:$JAVA_HOME/bin:$PATH" NEXT_TELEMETRY_DISABLED=1
+cd backend
+./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
+cd ../frontend
+npm run lint -- --ignore-pattern 'evidence/**'
+d=$(mktemp -d /tmp/f08-lint.XXXXXX)
+git ls-files -co --exclude-standard -z | tar -cf - --null -T - | tar -xf - -C "$d"
+ln -s "$PWD/node_modules" "$d/node_modules"
+(cd "$d" && npm run lint)
+npm run typecheck
+npm test
+npm run build
+java -jar ../backend/target/aether-backend-0.1.0-SNAPSHOT.jar
+node node_modules/next/dist/bin/next start -H 127.0.0.1
+npm run test:e2e -- --reporter=list
+node evidence/f08/live.mjs
+cd evidence/f08
+ffmpeg -v error -y -i game.webm -itsoffset 1.46 -i audio.webm -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest F08.mp4
+ffmpeg -v error -i F08.mp4 -f null -
+ffmpeg -i F08.mp4 -af volumedetect -f null -
+cd ../../..
+git diff --check
+git diff --cached --check
+```
+
+**Technical PASS.** All 58 Edge tests passed in the full rerun. Total 244 passed, including all 241 prior cases plus independent gain, cue mapping and blocked-context recovery with loop replacement. Await F08 approval. Next gate F09 defers nonessential refinements. F10 release verification, F11 repository and Wiki publication and F12 deployment remain separate and unauthorized.

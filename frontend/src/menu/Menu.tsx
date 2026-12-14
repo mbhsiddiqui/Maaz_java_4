@@ -29,7 +29,7 @@ export default function Menu() {
     <nav aria-label="Main menu" className="grid justify-items-center">
       <Link href={duel ? "/arena" : "/create"} className="play"><Icon name="game" />{duel ? "Resume duel" : pending ? "Entering…" : "New Game"}</Link>
       {(["guide", "settings", "credits"] as const).map(key =>
-        <button className="choice" key={key} onClick={() => setPanel(key)} aria-haspopup="dialog">
+        <button className="choice" data-quiet={key === "settings" ? "" : undefined} key={key} onClick={() => setPanel(key)} aria-haspopup="dialog">
           <Icon name={key} />{panels[key]}
         </button>)}
     </nav>
@@ -56,7 +56,7 @@ export default function Menu() {
       {panel === "credits" && <>
         <p>Echoes of Aether · The Arena</p>
         <p className="my-4">Maaz Siddiqui<br/>Warsim Evolved · Assignment 4</p>
-        <p>Original valley artwork, Heartstone, champions and bell. Rendered with Babylon.js.</p>
+        <p>Original valley artwork, Heartstone, champions, music and sound effects. Rendered with Babylon.js.</p>
         <p className="note mt-4">Cinzel and EB Garamond · SIL Open Font License</p>
       </>}
     </dialog>
