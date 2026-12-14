@@ -24,7 +24,7 @@ printf 'JAVA_HOME=%s\n' "$JAVA_HOME"
 java -version
 javac -version
 mvn -v
-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/java -version
+"$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home/bin/java" -version
 env JAVA_HOME="$(/usr/libexec/java_home -F -v 25)" mvn -v
 node --version
 npm --version

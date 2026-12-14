@@ -1,6 +1,16 @@
 # Software Architecture
 
-Follow a strike through the repository.
+Follow a strike from the [battle controls](../../frontend/src/battle/) to the [Java domain](../../backend/src/main/java/ca/trios/aether/domain/).
+
+```mermaid
+flowchart LR
+    A[React controls] --> B[Next.js route]
+    B --> C[Spring REST API]
+    C --> D[Java battle]
+    D -->|Snapshot and events| C
+    C --> B
+    B --> E[Accessible UI and Babylon.js]
+```
 
 1. The React controls in `frontend/src/battle` submit a choice. The Next.js route under `frontend/src/app/api/v1` checks the request and forwards it to loopback.
 2. Spring maps JSON to request objects, validates session and revision, then invokes the framework-independent Java domain under `backend/src/main/java/ca/trios/aether/domain`.

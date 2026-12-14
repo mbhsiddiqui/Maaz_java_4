@@ -2,6 +2,10 @@
 
 Maaz Siddiqui’s Warsim Evolved, Java Development Assignment 4, turns a console duel into a playable browser game. Java resolves the match while the browser shows each exchange in the Court of Tides.
 
+![Arena duel in the Court of Tides](../screenshots/arena.webp)
+
+[Repository](https://github.com/mbhsiddiqui/Maaz_java_4) · [Installation guide](../../README.md) · [Original Java sources](../../legacy-java/)
+
 ## Play
 
 - [Getting started](Getting-Started.md)

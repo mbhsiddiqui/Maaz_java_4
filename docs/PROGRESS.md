@@ -13,7 +13,7 @@
 | F08 | Audio | PASS · Owner approved |
 | F09 | Iterations and polish | DEFERRED BY OWNER |
 | F10 | Release checks | PASS · v0.1.0 local |
-| F11 | Repository and Wiki publication | Awaiting authorization |
+| F11 | Repository and Wiki publication | PARTIAL · public repository, Wiki initialization blocked |
 | F12 | Optional deployment | DEFERRED |
 
 ## Checkpoint log
@@ -379,7 +379,7 @@ cd backend
 ./mvnw -B -o -Dmaven.repo.local="$MAVEN_USER_HOME/repository" clean verify
 cd ../frontend
 npm run lint -- --ignore-pattern 'evidence/**'
-d=$(mktemp -d /tmp/f08-lint.XXXXXX)
+d=$(mktemp -d "${TMPDIR:-/tmp}"/f08-lint.XXXXXX)
 git ls-files -co --exclude-standard -z | tar -cf - --null -T - | tar -xf - -C "$d"
 ln -s "$PWD/node_modules" "$d/node_modules"
 (cd "$d" && npm run lint)
@@ -436,3 +436,14 @@ git diff --cached --exit-code 4e6ca57 -- frontend/tests legacy-java docs/legacy-
 ```
 
 **Stop at F10.** F11 requires owner authorization and visibility confirmation for Maaz_java_4 on main, publication of the actual Wiki, remote content, access and CI checks, and verified links for the owner to submit via Teams. F12 remains optional after submission, subject to separate approval for Vercel, Java hosting, security and cost. No remote, push, Wiki publication or deployment in F10.
+
+### F11 — PARTIAL · Public repository (December 14, 2026)
+
+[Repository](https://github.com/mbhsiddiqui/Maaz_java_4) · [Actions](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml) · [Guide](wiki/Home.md)
+
+- The owner authorized public publication and removal of email addresses. All 11 commits retain identical trees, messages and ordering. The sanitized F10 tip is `6a331708054c64a87b06d448df15481e25449c2c`. Earlier commit IDs in this log refer to the private pre-publication history.
+- Checked reachable objects with `git rev-list --objects --all` and `git cat-file`. No email addresses, embedded credentials, private configuration, recordings or build outputs found in the published history. Retained CC0 and OFL notices. No software license added.
+- Verified public README, backend, frontend and legacy directories. From a fresh `git -c credential.helper= clone https://github.com/mbhsiddiqui/Maaz_java_4.git`, `git fsck --strict` passed and `shasum -a 256 -c docs/legacy-java.sha256` passed 16/16.
+- [First remote run](https://github.com/mbhsiddiqui/Maaz_java_4/actions/runs/49225586238) passed checksums, Java 140/140, lint, types, Node 46/46 and production build. No skipped cases. The 58 Edge passes belong to the local F10 suite only.
+- Updated README, ARCHITECTURE, FEATURES, PROGRESS, WIKI-HOME and docs/wiki for public setup, source links, screenshots, architecture and sidebar navigation. No gameplay changes.
+- Wiki enabled. Both `git ls-remote https://github.com/mbhsiddiqui/Maaz_java_4.wiki.git` and `git push origin master` from the separate Wiki checkout returned “Repository not found”. Public Wiki route redirects to the repository. First page creation and collaborator-only editing need verification in GitHub's web interface. Publish and verify all 12 pages before tagging v0.1.0. F12 remains deferred.

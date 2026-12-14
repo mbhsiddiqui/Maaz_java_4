@@ -10,7 +10,14 @@ Build a champion, face a computer-controlled opponent in the Court of Tides and 
 
 [Player guide](docs/wiki/Home.md) · [Combat rules](docs/wiki/Combat-Mechanics.md) · [REST API](docs/API.md) · [Verification log](docs/PROGRESS.md)
 
+[GitHub repository](https://github.com/mbhsiddiqui/Maaz_java_4) · [Arena verification](https://github.com/mbhsiddiqui/Maaz_java_4/actions/workflows/ci.yml)
+
 ## Run locally
+
+```sh
+git clone https://github.com/mbhsiddiqui/Maaz_java_4.git
+cd Maaz_java_4
+```
 
 Start from a checkout of `Maaz_java_4`. Install **JDK 21**, **Node.js 24.x** and **npm 11.x**. The verified versions are Temurin 21.0.13.1, Node 24.24.0 and npm 11.21.3. The first build needs internet access for dependencies. Both Maven wrappers and the npm lockfile are included. No database, account, paid service, API key or environment file is required.
 
@@ -93,4 +100,4 @@ With both production servers running, Microsoft Edge installed and WebGL2 availa
 
 Quaternius supplied CC0 base characters, fantasy outfits and animation material. Cinzel and EB Garamond use the SIL Open Font License 1.1. The arena, score and synthesized effects were created for this project. See [asset sources, modifications and license notices](docs/ASSETS.md).
 
-Local sessions expire and restarting Java clears them. Contact shadows and weapon placement are approximate. Physical phones and prolonged GPU memory use still need testing. See [known limitations](docs/wiki/Known-Limitations-and-Roadmap.md) for the earlier WebGL warnings and local recording helpers. Further balance and visual work is deferred until after submission. Repository and Wiki publication require approval. Hosting is optional.
+Local sessions expire and restarting Java clears them. Contact shadows and weapon placement are approximate. Physical phones and prolonged GPU memory use still need testing. See [known limitations](docs/wiki/Known-Limitations-and-Roadmap.md) for the earlier WebGL warnings and local recording helpers. Further balance and visual work is deferred until after submission. Hosting is optional.
